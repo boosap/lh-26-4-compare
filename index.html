@@ -7,17 +7,19 @@
 <meta http-equiv="Pragma" content="no-cache" />
 <meta name="robots" content="noindex, nofollow" />
 <meta property="og:title" content="26-4차 신혼집 6곳 지도 비교" />
-<meta property="og:description" content="서울 지도 위에서 월 주거비·평수·출퇴근 시간·12.15 경쟁률을 한눈에 비교" />
+<meta property="og:description" content="서울 지하철 노선도 위에서 관리비 포함 월부담·평수·공급호수·출퇴근 경로를 한눈에 비교" />
 <meta property="og:type" content="website" />
 <title>26-4차 신혼집 6곳 지도 비교</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
   :root {
     --bg: #ffffff;
+    --surface: #f5f7fa;
+    --surface-2: #edf1f6;
     --fg: #111827;
-    --sub: #6b7280;
-    --card: #f8fafc;
-    --border: #e5e7eb;
+    --sub: #5b6474;
+    --border: #e5e9f0;
     --s2: #2563eb;
     --s1: #ea580c;
     --good-bg: #ecfdf5;
@@ -28,10 +30,11 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0f172a;
+      --surface: #182235;
+      --surface-2: #22304a;
       --fg: #f8fafc;
       --sub: #94a3b8;
-      --card: #1e293b;
-      --border: #334155;
+      --border: #2a3952;
       --s2: #3b82f6;
       --s1: #f97316;
       --good-bg: rgba(16,185,129,0.14);
@@ -41,106 +44,170 @@
     }
   }
   *, *::before, *::after { box-sizing: border-box; }
+  ::selection { background: rgba(37,99,235,0.2); color: var(--fg); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 999px; }
   html, body {
     margin: 0; padding: 0; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    font-size: 14px; line-height: 1.45;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
   }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--s2); outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
   .shell { display: flex; width: 100%; height: 100dvh; }
 
   /* Drawer */
   .drawer {
-    width: 370px; flex-shrink: 0; height: 100dvh; overflow-y: auto;
+    width: 386px; flex-shrink: 0; height: 100dvh; overflow-y: auto; overflow-x: hidden;
     background: var(--bg); border-right: 1px solid var(--border);
     display: flex; flex-direction: column;
   }
+  .sheet-grab { display: none; }
   .d-head {
     position: sticky; top: 0; z-index: 20; background: var(--bg);
-    border-bottom: 1px solid var(--border); padding: 12px 16px;
+    border-bottom: 1px solid var(--border); padding: 12px 14px;
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
-  .d-title { font-size: 16px; font-weight: 800; margin: 0; }
-  .d-sub { font-size: 11.5px; color: var(--sub); }
+  .d-title-wrap { min-width: 0; flex: 1; }
+  .d-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-sub { font-size: 11.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-acts { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .hdr-btn {
+    min-height: 38px; padding: 0 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+    font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .hdr-btn:hover { background: var(--surface-2); }
   .sheet-toggle { display: none; }
+
+  /* Quick sort strip */
+  .sort-bar {
+    display: flex; align-items: center; gap: 5px; padding: 9px 14px;
+    border-bottom: 1px solid var(--border); background: var(--bg);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .sort-bar::-webkit-scrollbar { display: none; }
+  .spill {
+    flex-shrink: 0; min-height: 30px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--sub);
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .spill.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
   /* List rows */
   .list-wrap { display: flex; flex-direction: column; }
   button.lrow {
     width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border);
-    padding: 14px 16px; text-align: left; color: inherit; font: inherit; cursor: pointer;
-    display: flex; flex-direction: column; gap: 4px;
+    padding: 12px 14px; text-align: left; color: inherit; font: inherit; cursor: pointer;
+    display: flex; align-items: center; gap: 11px;
+    transition: background 0.12s ease;
   }
-  button.lrow:hover { background: var(--card); }
-  .lrow-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .lrow-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  button.lrow:hover { background: var(--surface); }
+  .lrow-th {
+    width: 54px; height: 54px; border-radius: 10px; flex-shrink: 0; overflow: hidden;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .lrow-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lrow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .lrow-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
   .rk {
-    font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px; white-space: nowrap;
-    background: var(--card); border: 1px solid var(--border);
+    font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+    background: var(--surface); border: 1px solid var(--border); font-variant-numeric: tabular-nums;
   }
   .rk.top { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .lrow-name { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow-name { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tbadge {
-    font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; color: #fff; white-space: nowrap;
+    font-size: 10px; font-weight: 700; padding: 1.5px 6px; border-radius: 999px; color: #fff; white-space: nowrap; flex-shrink: 0;
   }
   .t-s2 { background: var(--s2); }
   .t-s1 { background: var(--s1); }
-  .lrow-score { font-size: 14px; font-weight: 800; white-space: nowrap; }
-  .lrow-meta { font-size: 12.2px; color: var(--sub); }
+  .lrow-price { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow-price span { font-weight: 600; color: var(--sub); font-size: 11.5px; }
+  .lrow-meta { font-size: 11.5px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow-score {
+    flex-shrink: 0; padding: 5px 8px; border-radius: 8px; background: var(--surface);
+    border: 1px solid var(--border); font-size: 13px; font-weight: 800; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
 
   /* Selected detail */
-  .det { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
-  .det-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .det { padding: 0 14px 24px; display: flex; flex-direction: column; gap: 11px; }
+  .det-nav {
+    position: sticky; top: 61px; z-index: 15; background: var(--bg);
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
   .btn-ghost {
-    min-height: 38px; border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    min-height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--fg);
     padding: 0 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    white-space: nowrap;
   }
+  .btn-ghost:hover { background: var(--surface-2); }
   .det-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .det-name { font-size: 18px; font-weight: 800; margin: 4px 0 0; }
+  .det-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 0; }
   .det-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
-  .det-score { text-align: right; white-space: nowrap; }
-  .det-score b { font-size: 22px; font-weight: 800; }
+  .det-score { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .det-score b { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; }
   .det-alt { font-size: 11px; font-weight: 700; color: var(--s2); }
   .verdict {
-    background: var(--card); border-left: 3.5px solid var(--s2); border-radius: 6px;
-    padding: 9px 11px; font-size: 13.5px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
   }
+  .v-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
   .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .st { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+  .st { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
   .st-l { font-size: 11px; color: var(--sub); font-weight: 600; }
-  .st-v { font-size: 14px; font-weight: 800; margin-top: 1px; }
-  .st-s { font-size: 11px; color: var(--sub); }
-  .pc { border-radius: 8px; padding: 10px 12px; font-size: 12.5px; }
+  .st-v { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .st-s { font-size: 11px; color: var(--sub); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .pc { border-radius: 10px; padding: 10px 11px; font-size: 12px; }
   .pc-good { background: var(--good-bg); color: var(--good-fg); }
   .pc-warn { background: var(--warn-bg); color: var(--warn-fg); }
-  .pc b { display: block; margin-bottom: 4px; font-size: 12px; }
+  .pc-h { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 12px; font-weight: 800; }
   .pc ul { margin: 0; padding-left: 15px; }
   .pc li { margin-bottom: 2px; }
   details.more {
-    border: 1px solid var(--border); border-radius: 8px; padding: 4px 12px 10px; font-size: 12px;
+    border: 1px solid var(--border); border-radius: 10px; padding: 4px 12px 10px; font-size: 12px;
   }
   details.more summary {
     min-height: 36px; display: flex; align-items: center;
     cursor: pointer; font-weight: 700; color: var(--sub);
   }
-  .more-body { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .more-body { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; font-variant-numeric: tabular-nums; }
   .more-body ul { margin: 2px 0 0 0; padding-left: 15px; }
   .pdf-links a { color: var(--s2); font-weight: 700; text-decoration: none; }
   .pdf-links a:hover { text-decoration: underline; }
+
+  /* Score bars */
+  .sb-list { display: flex; flex-direction: column; gap: 5px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .sb-row { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 7px; font-size: 11px; }
+  .sb-lbl { font-weight: 700; color: var(--sub); }
+  .sb-track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .sb-fill { height: 100%; border-radius: 999px; background: var(--s2); }
+  .sb-val { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 
   /* Media gallery */
   .media-box { display: flex; flex-direction: column; gap: 7px; }
   .media-tabs { display: flex; gap: 6px; }
   .mtab {
-    flex: 1; min-height: 36px; border: 1px solid var(--border); background: var(--card); color: var(--sub);
+    flex: 1; min-height: 36px; border: 1px solid var(--border); background: var(--surface); color: var(--sub);
     border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-variant-numeric: tabular-nums;
   }
   .mtab.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .media-stage {
     position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px;
-    overflow: hidden; border: 1px solid var(--border); background: var(--card); cursor: zoom-in;
+    overflow: hidden; border: 1px solid var(--border); background: var(--surface); cursor: zoom-in;
   }
   .media-stage.is-plan { background: #ffffff; }
   .media-stage img { width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -156,19 +223,19 @@
   .m-cnt {
     position: absolute; top: 8px; right: 8px; z-index: 2;
     padding: 2px 7px; border-radius: 999px; background: rgba(17,24,39,0.68); color: #ffffff;
-    font-size: 11px; font-weight: 700; pointer-events: none;
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none;
   }
-  .m-cap {
-    position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px);
-    padding: 3px 9px; border-radius: 999px; background: rgba(17,24,39,0.72); color: #ffffff;
-    font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    pointer-events: none;
+  .m-scrim {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 18px 10px 8px; background: linear-gradient(transparent, rgba(15,23,42,0.72));
+    color: #ffffff; font-size: 11.5px; font-weight: 700; pointer-events: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .m-thumbs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; }
   .m-thumbs::-webkit-scrollbar { display: none; }
   .m-th {
     width: 50px; height: 38px; flex-shrink: 0; padding: 0; border-radius: 6px; overflow: hidden;
-    border: 2px solid transparent; background: var(--card); cursor: pointer; opacity: 0.72;
+    border: 2px solid transparent; background: var(--surface); cursor: pointer; opacity: 0.72;
   }
   .m-th.is-plan { background: #ffffff; }
   .m-th.on { border-color: var(--s2); opacity: 1; }
@@ -177,11 +244,11 @@
 
   /* Transit route card */
   .route-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; display: flex; flex-direction: column; gap: 7px;
   }
   .rb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .rb-title { font-size: 12px; font-weight: 800; }
+  .rb-title { font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
   .rf-group { display: inline-flex; gap: 4px; }
   .rf-btn {
     min-height: 30px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border);
@@ -189,17 +256,25 @@
     display: inline-flex; align-items: center; justify-content: center;
   }
   .rf-btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  button.rb-item {
-    width: 100%; background: none; border: 1px solid var(--border); border-radius: 8px;
+  .rb-item {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
     padding: 8px 9px; text-align: left; color: inherit; font: inherit; cursor: pointer;
     display: flex; flex-direction: column; gap: 5px; min-width: 0;
+    transition: background 0.12s ease, border-color 0.12s ease;
   }
-  button.rb-item:hover { background: var(--bg); }
-  button.rb-item.on { border-color: var(--s2); background: var(--bg); box-shadow: inset 0 0 0 1px var(--s2); }
-  .rb-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; flex-wrap: wrap; }
+  .rb-item:hover { background: var(--surface-2); }
+  .rb-item.on { border-color: var(--s2); box-shadow: inset 0 0 0 1px var(--s2); }
+  .rb-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+  .rb-naver {
+    margin-left: auto; font-size: 11px; font-weight: 700; color: var(--s2);
+    text-decoration: none; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .rb-naver:hover { background: var(--surface-2); border-color: var(--s2); }
   .rb-xfer {
     font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-    background: var(--card); border: 1px solid var(--border); color: var(--sub);
+    background: var(--surface); border: 1px solid var(--border); color: var(--sub);
   }
   .rb-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.35; max-width: 100%; }
   .rb-step { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; flex-wrap: wrap; }
@@ -210,9 +285,9 @@
   }
   .rc-walk { background: #64748b; }
   .rc-l1 { background: #0052A4; }
-  .rc-l2 { background: #00A84D; }
-  .rc-l3 { background: #EF7C1C; }
-  .rc-l5 { background: #996CAC; }
+  .rc-l2 { background: #008A3E; }
+  .rc-l3 { background: #D96508; }
+  .rc-l5 { background: #855399; }
   .rc-l6 { background: #CD7C2F; }
   .rc-l7 { background: #747F00; }
   .rc-sb { background: #F5A200; color: #111827; }
@@ -221,15 +296,7 @@
   .rc-bred { background: #DC2626; }
   .rc-bteal { background: #0D9488; }
   .rb-desc { font-weight: 600; word-break: keep-all; }
-  .rb-alt { font-size: 11px; color: var(--sub); }
-  .line-lbl { cursor: pointer; border-width: 1.5px; }
-  .line-lbl.on { background: #111827; color: #ffffff; border-color: #111827; }
-  .stn-lbl {
-    width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -140%);
-    background: #111827; color: #ffffff; border: 1.5px solid #ffffff; padding: 1px 6px;
-    border-radius: 6px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.28); pointer-events: none;
-  }
+  .rb-alt { font-size: 11.5px; color: var(--sub); font-weight: 500; }
 
   /* Lightbox modal */
   .lb {
@@ -242,7 +309,7 @@
     color: #ffffff; min-height: 40px; flex-wrap: wrap;
   }
   .lb-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; min-width: 0; }
-  .lb-cnt { font-size: 12px; opacity: 0.78; white-space: nowrap; }
+  .lb-cnt { font-size: 12px; opacity: 0.78; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .lb-actions { display: flex; align-items: center; gap: 6px; }
   .lb-pdf {
     min-height: 36px; padding: 0 10px; border-radius: 8px; background: rgba(255,255,255,0.14);
@@ -272,12 +339,69 @@
   .lb-arr.prev { left: 4px; }
   .lb-arr.next { right: 4px; }
 
+  /* Sortable comparison table modal */
+  .tm {
+    position: fixed; inset: 0; z-index: 1800; background: rgba(15,23,42,0.72);
+    display: none; align-items: center; justify-content: center; padding: 12px;
+    backdrop-filter: blur(3px);
+  }
+  .tm.open { display: flex; }
+  .tm-card {
+    width: min(980px, 100%); max-height: 88dvh; background: var(--bg); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 14px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.35);
+  }
+  .tm-head {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .tm-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .tm-filters { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tm-pill {
+    min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--sub); font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .tm-pill.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .tm-close {
+    min-width: 38px; min-height: 38px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg); font-size: 16px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tm-wrap { overflow: auto; flex: 1; }
+  table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; min-width: 740px; }
+  table.cmp-tbl th {
+    position: sticky; top: 0; z-index: 3; background: var(--surface);
+    border-bottom: 1px solid var(--border); padding: 0; text-align: left; white-space: nowrap;
+  }
+  table.cmp-tbl th.sticky-col { left: 0; z-index: 4; }
+  .th-btn {
+    width: 100%; background: none; border: 0; color: var(--sub); font: inherit; font-size: 11.5px; font-weight: 700;
+    padding: 10px 10px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 3px; white-space: nowrap;
+  }
+  .th-btn.on { color: var(--fg); }
+  .th-stat { padding: 10px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+  table.cmp-tbl tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; }
+  table.cmp-tbl tbody tr:hover { background: var(--surface); }
+  table.cmp-tbl td { padding: 10px; vertical-align: middle; white-space: nowrap; }
+  table.cmp-tbl td.sticky-col {
+    position: sticky; left: 0; z-index: 2; background: var(--bg); border-right: 1px solid var(--border);
+    font-weight: 800;
+  }
+  table.cmp-tbl tbody tr:hover td.sticky-col { background: var(--surface); }
+  .tc-main { font-weight: 800; display: block; }
+  .tc-sub { font-size: 11px; color: var(--sub); font-weight: 600; display: block; }
+  .tm-foot {
+    padding: 9px 14px; border-top: 1px solid var(--border); background: var(--surface);
+    font-size: 11px; color: var(--sub);
+  }
+
   /* Map */
   .map-stage { position: relative; flex: 1; height: 100dvh; }
   #map { width: 100%; height: 100%; z-index: 1; }
-  .leaflet-tile-pane { filter: saturate(.5) brightness(1.03); }
+  .leaflet-tile-pane { filter: saturate(.22) brightness(1.07) contrast(.92); }
   @media (prefers-color-scheme: dark) {
-    .leaflet-tile-pane { filter: saturate(.35) brightness(.78); }
+    .leaflet-tile-pane { filter: saturate(.18) brightness(.72); }
   }
   .map-bar {
     position: absolute; top: 10px; left: 10px; right: 10px; z-index: 500;
@@ -288,30 +412,30 @@
   .mpill {
     pointer-events: auto; flex-shrink: 0;
     min-height: 38px; padding: 0 11px; border-radius: 999px;
-    border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.95); color: #111827;
+    border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.96); color: #111827;
     font-size: 12px; font-weight: 700; white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.12); cursor: pointer; backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .mpill.on { background: #111827; color: #ffffff; border-color: #111827; }
 
-  /* Gongzip Pins */
+  /* Gongzip Pins & Subway Station Badges */
   .gz-pin-wrap { background: transparent; border: 0; }
   .gz-mk { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
   .gz-mk.down { flex-direction: column-reverse; }
   .gz-pin {
     position: relative; display: inline-flex; flex-direction: column; align-items: center;
-    padding: 5px 9px; border-radius: 10px; color: #ffffff;
+    padding: 4px 8px; border-radius: 10px; color: #ffffff;
     box-shadow: 0 3px 10px rgba(0,0,0,0.24); border: 2px solid #ffffff;
-    white-space: nowrap;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .gz-pin.s2 { background: #2563eb; }
   .gz-pin.s1 { background: #ea580c; }
-  .gz-pin.sel, .gz-mk.sel .gz-pin {
+  .gz-pin.sel, .gz-mk.sel .gz-pin, .gz-mk.hov .gz-pin {
     transform: none; outline: 2px solid #111827; box-shadow: 0 4px 14px rgba(0,0,0,0.38);
   }
-  .gz-pin-top { font-size: 12px; font-weight: 800; line-height: 1.15; }
-  .gz-pin-bot { font-size: 10px; font-weight: 600; opacity: 0.94; line-height: 1.15; margin-top: 1px; }
+  .gz-pin-top { font-size: 11.5px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+  .gz-pin-bot { font-size: 9.8px; font-weight: 600; opacity: 0.95; line-height: 1.15; margin-top: 1px; }
   .gz-tail {
     width: 0; height: 0; margin: -1px auto 0;
     border-left: 6px solid transparent; border-right: 6px solid transparent;
@@ -322,18 +446,36 @@
   .gz-mk.down .gz-tail { transform: rotate(180deg); margin: 0 auto -1px; }
   .wp-pin, .line-lbl {
     width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    white-space: nowrap;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .wp-pin {
     background: #111827; color: #ffffff; padding: 4px 8px; border-radius: 999px;
     font-size: 11px; font-weight: 800; border: 2px solid #ffffff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    display: inline-flex; align-items: center; gap: 4px;
   }
+  .wp-dot { width: 6px; height: 6px; border-radius: 999px; background: #60a5fa; flex-shrink: 0; }
   .line-lbl {
-    background: rgba(255,255,255,0.95); color: #111827; border: 1px solid #cbd5e1;
+    background: rgba(255,255,255,0.96); color: #111827; border: 1.5px solid #cbd5e1;
     padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16); cursor: pointer;
   }
+  .line-lbl.on { background: #111827; color: #ffffff; border-color: #111827; }
+  .stn-lbl {
+    width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -140%);
+    background: #111827; color: #ffffff; border: 1.5px solid #ffffff; padding: 1px 6px;
+    border-radius: 6px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28); pointer-events: none;
+  }
+  .sub-lbl {
+    width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%, 6px);
+    background: rgba(255,255,255,0.92); color: #1e293b; border: 1px solid rgba(100,116,139,0.32);
+    padding: 1px 5px; border-radius: 5px; font-size: 9.5px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.14); pointer-events: none;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .sub-dots { display: inline-flex; gap: 1.5px; align-items: center; }
+  .sub-dots i { width: 5px; height: 5px; border-radius: 999px; display: inline-block; }
 
   /* Mobile layout */
   @media (max-width: 768px) {
@@ -342,10 +484,16 @@
     .drawer { width: 100%; height: 46dvh; border-right: 0; border-top: 1px solid var(--border); }
     .shell.exp-map .map-stage { height: 70dvh; }
     .shell.exp-map .drawer { height: 30dvh; }
+    .sheet-grab {
+      display: flex; justify-content: center; align-items: center; width: 100%; padding: 6px 0 0;
+      background: var(--bg); border: 0; cursor: pointer;
+    }
+    .sheet-grab span { width: 34px; height: 4px; border-radius: 999px; background: var(--border); display: block; }
+    .det-nav { top: 58px; }
     .sheet-toggle {
       display: inline-flex; align-items: center; justify-content: center; min-height: 38px;
-      border: 1px solid var(--border); background: var(--card); color: var(--fg);
-      border-radius: 999px; padding: 0 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+      border-radius: 999px; padding: 0 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
   }
 </style>
@@ -353,12 +501,19 @@
 <body>
 <div class="shell" id="shell">
   <aside class="drawer" id="drawer">
+    <button type="button" class="sheet-grab" id="sheet-grab" aria-label="시트 크기 전환"><span></span></button>
     <div class="d-head">
-      <div>
+      <div class="d-title-wrap">
         <h1 class="d-title">26-4차 신혼집 6곳</h1>
-        <div class="d-sub">12.16 16시 마감 · 관리비 별도</div>
+        <div class="d-sub">12.16 마감 · 소득 80%↑ · 관리비 포함</div>
       </div>
-      <button type="button" class="sheet-toggle" id="sheet-toggle">지도 ↑</button>
+      <div class="d-acts">
+        <button type="button" class="hdr-btn" id="table-btn">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 6.5h13M6 6.5v7"/></svg>
+          표 비교
+        </button>
+        <button type="button" class="sheet-toggle" id="sheet-toggle">지도 ↑</button>
+      </div>
     </div>
     <div id="panel-body"></div>
   </aside>
@@ -368,7 +523,6 @@
       <button type="button" class="mpill on" data-tf="all">전체</button>
       <button type="button" class="mpill" data-tf="s2">신혼Ⅱ</button>
       <button type="button" class="mpill" data-tf="s1">신혼Ⅰ</button>
-      <button type="button" class="mpill" id="inc-pill">소득 80%↑</button>
     </div>
     <div id="map"></div>
   </main>
@@ -389,17 +543,48 @@
   </div>
 </div>
 
-<script id="gz-data" type="application/json">{"items":[{"id":"dap","name":"답십리 530-14","sub":"동대문구 답십리동 · 2025.08 신축","addr":"서울특별시 동대문구 황물로 150","lat":37.566377,"lng":127.054698,"type":"s2","typeShort":"신혼Ⅱ","verdict":"역세권 신축, 비용 부담","count":8,"quota":24,"apps":169,"py":{"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","pinPy":"17평"},"rooms":"방2 · 욕실2","areaPts":14,"condPts":7,"oddsPts":10,"pricing":{"le80":{"dep":"2억 6,931만~2억 8,434만","rent":"39~41만","realMin":98,"realMax":103,"realMed":99},"gt80":{"dep":"3억 778만~3억 2,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"costSub":"관리비 20만+","nam":25,"dogok":42,"sum":67,"pros":["역 도보 3분 · 주차 195대"],"cons":["저층 6호 뷰 막힘"],"units":{"gt80":["1403호(14층): 전용 17.0평 · 보증 3억 2,496만/월 45.5만 (실질 117만)","201호(2층): 전용 17.0평 · 보증 3억 910만/월 43.3만 (실질 111만)","2~4층 6호: 전용 16.9평 · 실질 111~112만"],"le80":["1403호(14층): 전용 17.0평 · 보증 2억 8,434만/월 40.7만 (실질 103만)","201호(2층): 전용 17.0평 · 보증 2억 7,047만/월 38.8만 (실질 98만)","2~4층 6호: 전용 16.9평 · 실질 98~99만"]},"media":{"photos":[{"src":"media/dap/photo_01.webp","cap":"건물 외관"},{"src":"media/dap/photo_02.webp","cap":"C타입 거실"},{"src":"media/dap/photo_03.webp","cap":"C타입 주방·냉장고장"},{"src":"media/dap/photo_04.webp","cap":"B타입 거실·중문"},{"src":"media/dap/photo_05.webp","cap":"안방·붙박이장"},{"src":"media/dap/photo_06.webp","cap":"침실 2"},{"src":"media/dap/photo_07.webp","cap":"C타입 파우더룸"},{"src":"media/dap/photo_08.webp","cap":"욕실·샤워부스"}],"plans":[{"src":"media/dap/plan_01.webp","cap":"기준층 배치도(2~15층)"},{"src":"media/dap/plan_02.webp","cap":"A·B타입 평면도(1403호)"},{"src":"media/dap/plan_03.webp","cap":"B1·C타입 평면도"}],"pdfs":{"photos":[{"label":"B타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642696"},{"label":"C타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642695"}],"plans":[{"label":"현황도 (A·B·B1·C·C1타입) PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642694"}]}},"transit":{"euljiro":{"time":"25분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"l2","b":"2호선","d":"왕십리역 환승 (10분)"},{"c":"end","b":"","d":"을지로입구역 · 도보 3분"}],"alt":"직행 9301 무환승 33분"},"dogok":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"5호선→7호선(군자)→수인분당(강남구청) 44분"}},"geom":{"euljiro":{"duration":26,"steps":[{"kind":"subway","c":"l5","label":"5호선","from":"답십리","to":"왕십리","pts":[[37.5671,127.0524],[37.5686,127.05],[37.5686,127.0474],[37.5657,127.0422],[37.5618,127.0372]]},{"kind":"subway","c":"l2","label":"2호선","from":"왕십리","to":"을지로입구","pts":[[37.5612,127.0373],[37.5613,127.0354],[37.5627,127.0331],[37.5646,127.0284],[37.5657,127.0208],[37.5649,127.0117],[37.566,127.0077],[37.5669,127.0025],[37.566,126.9822]]}],"walks":[[[37.56638,127.0547],[37.5671,127.0524]],[[37.5618,127.0372],[37.5612,127.0373]],[[37.566,126.9822],[37.57,126.98]]]},"dogok":{"duration":44,"steps":[{"kind":"subway","c":"l5","label":"5호선","from":"답십리","to":"왕십리","pts":[[37.5671,127.0524],[37.5686,127.05],[37.5686,127.0474],[37.5657,127.0422],[37.5618,127.0372]]},{"kind":"subway","c":"sb","label":"수인분당선","from":"왕십리","to":"도곡","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.5534,127.0409],[37.5518,127.0435],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.491,127.0554]]}],"walks":[[[37.56638,127.0547],[37.5671,127.0524]],[[37.5618,127.0372],[37.5615,127.0387]],[[37.491,127.0554],[37.49,127.05]]]}}},{"id":"mig","name":"응암 미가 마하나임","sub":"은평구 응암동 · 2026.05 첫입주","addr":"서울특별시 은평구 응암로 222","lat":37.591736,"lng":126.917864,"type":"s2","typeShort":"신혼Ⅱ","verdict":"72호 공급 최대, 도곡 멀어","count":72,"quota":180,"apps":672,"py":{"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","pinPy":"15~23평"},"rooms":"방3 · 욕실2","areaPts":14,"condPts":9,"oddsPts":19,"pricing":{"le80":{"dep":"2억 1,280만~2억 5,592만","rent":"27~32만","realMin":73,"realMax":88,"realMed":85},"gt80":{"dep":"2억 4,320만~2억 9,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"costSub":"관리비 별도","nam":42,"dogok":70,"sum":112,"pros":["72호로 가장 넉넉 · 3룸 첫입주"],"cons":["도곡 편도 70분"],"units":{"gt80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 83~88만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 93~100만"],"le80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 73~78만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 82~88만"]},"media":{"photos":[{"src":"media/mig/photo_01.webp","cap":"건물 외관"},{"src":"media/mig/photo_02.webp","cap":"거실(A타입)"},{"src":"media/mig/photo_03.webp","cap":"주방·냉장고장"},{"src":"media/mig/photo_04.webp","cap":"안방(B타입)"},{"src":"media/mig/photo_05.webp","cap":"침실 2·양면창"},{"src":"media/mig/photo_06.webp","cap":"침실 3·붙박이장"},{"src":"media/mig/photo_07.webp","cap":"거실 욕실"},{"src":"media/mig/photo_08.webp","cap":"다용도실·보일러"}],"plans":[{"src":"media/mig/plan_01.webp","cap":"오피스텔 평면도(3~5층)"},{"src":"media/mig/plan_02.webp","cap":"오피스텔 면적표(3~5층)"},{"src":"media/mig/plan_03.webp","cap":"아파트 평면도(6~20층)"},{"src":"media/mig/plan_04.webp","cap":"아파트 면적표(6~20층)"}],"pdfs":{"photos":[{"label":"A타입(1·4호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650015"},{"label":"B타입(2·3호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650016"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69463284"}]}},"transit":{"euljiro":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (5분)"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 환승 (32분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"지선→3호선(녹번)→1호선(종로3가) 39분"},"dogok":{"time":"70분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (10분)"},{"c":"l3","b":"3호선","d":"녹번역 환승 (42분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 하차 동일 70분"}},"geom":{"euljiro":{"duration":41,"steps":[{"kind":"bus","c":"bgreen","label":"지선 7025·7730","from":"응암3동주민센터","to":"본서부병원","pts":[[37.5915,126.9177],[37.5952,126.9187],[37.5999,126.9222],[37.6006,126.9236]]},{"kind":"bus","c":"bblue","label":"간선 702A·702B","from":"본서부병원","to":"을지로입구역.광교","pts":[[37.6006,126.9236],[37.6014,126.9278],[37.6006,126.9357],[37.5946,126.9406],[37.5919,126.9411],[37.5904,126.9423],[37.5838,126.9494],[37.5811,126.951],[37.5659,126.9664],[37.5659,126.9669],[37.5688,126.9699],[37.5702,126.9723],[37.5702,126.9821],[37.5697,126.9826]]}],"walks":[[[37.59174,126.91786],[37.5915,126.9177]],[[37.6006,126.9236],[37.6006,126.9236]],[[37.5697,126.9826],[37.57,126.98]]]},"dogok":{"duration":72,"steps":[{"kind":"bus","c":"bgreen","label":"지선 7025·7730","from":"응암3동주민센터","to":"녹번역","pts":[[37.5915,126.9177],[37.5952,126.9187],[37.6003,126.9227],[37.6014,126.9278],[37.6008,126.9342]]},{"kind":"subway","c":"l3","label":"3호선","from":"녹번","to":"매봉","pts":[[37.6009,126.9358],[37.5945,126.9407],[37.5919,126.9413],[37.5905,126.9422],[37.5841,126.9492],[37.5809,126.9514],[37.5731,126.9594],[37.5727,126.962],[37.5744,126.9673],[37.5761,126.97],[37.5755,126.977],[37.5759,126.9803],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5601,126.997],[37.559,127.0031],[37.5591,127.0058],[37.5586,127.0073],[37.5575,127.0088],[37.5492,127.0153],[37.5467,127.0165],[37.543,127.0169],[37.5412,127.0176],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.5142,127.0142],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.5006,127.0082],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4827,127.0188],[37.4826,127.0201],[37.4859,127.0441],[37.487,127.0469]]}],"walks":[[[37.59174,126.91786],[37.5915,126.9177]],[[37.6008,126.9342],[37.6009,126.9358]],[[37.487,127.0469],[37.49,127.05]]]}}},{"id":"dk","name":"서초 DK밸리뷰시티","sub":"서초구 서초동 · 2019.12 준공","addr":"서울특별시 서초구 반포대로14길 14","lat":37.485055,"lng":127.011811,"type":"s2","typeShort":"신혼Ⅱ","verdict":"출퇴근 최단, 11평 협소","count":2,"quota":6,"apps":65,"py":{"exclStr":"11.4평","suppStr":"15.7평","pinPy":"11평"},"rooms":"방2 · 욕실1","areaPts":6,"condPts":5,"oddsPts":6,"pricing":{"le80":{"dep":"1억 6,937만~1억 7,319만","rent":"22~23만","realMin":60,"realMax":61,"realMed":60},"gt80":{"dep":"1억 9,356만~1억 9,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"costSub":"관리비 8~13만+","nam":41,"dogok":25,"sum":66,"pros":["도곡 25분 직결 · 서초 입지"],"cons":["전용 11.4평 · 저층 채광 약함"],"units":{"gt80":["2동204호(2층): 전용 11.4평 · 보증 1억 9,356만/월 25.0만 (실질 68만)","2동404호(4층): 전용 11.4평 · 보증 1억 9,793만/월 25.5만 (실질 69만)"],"le80":["2동204호(2층): 전용 11.4평 · 보증 1억 6,937만/월 22.3만 (실질 60만)","2동404호(4층): 전용 11.4평 · 보증 1억 7,319만/월 22.8만 (실질 61만)"]},"media":{"photos":[{"src":"media/dk/photo_01.webp","cap":"건물 외관"},{"src":"media/dk/photo_02.webp","cap":"거실"},{"src":"media/dk/photo_03.webp","cap":"주방"},{"src":"media/dk/photo_04.webp","cap":"침실 1"},{"src":"media/dk/photo_05.webp","cap":"거실·방 중문"},{"src":"media/dk/photo_06.webp","cap":"침실 2"},{"src":"media/dk/photo_07.webp","cap":"욕실"}],"plans":[{"src":"media/dk/plan_01.webp","cap":"2층 204호 평면도"},{"src":"media/dk/plan_02.webp","cap":"4층 404호 평면도"}],"pdfs":{"photos":[{"label":"102동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676817"}],"plans":[{"label":"102동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676816"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 (22분)"},{"c":"l2","b":"2호선","d":"을지로3가역 환승 (2분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"3호선→1호선 종각 41분 · 을지로3가 무환승 48분"},"dogok":{"time":"25분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 직통 (6분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 직통 25분 · 지선 3420 33분"}},"geom":{"euljiro":{"duration":42,"steps":[{"kind":"subway","c":"l3","label":"3호선","from":"남부터미널","to":"을지로3가","pts":[[37.4849,127.0163],[37.4873,127.0149],[37.4983,127.0126],[37.4994,127.0113],[37.5006,127.0082],[37.5015,127.0067],[37.5068,127.004],[37.5082,127.004],[37.5098,127.0052],[37.512,127.0096],[37.5197,127.0279],[37.527,127.0284],[37.5306,127.025],[37.5412,127.0176],[37.543,127.0169],[37.5467,127.0165],[37.5486,127.0156],[37.5577,127.0086],[37.559,127.0062],[37.559,127.0031],[37.5601,126.997],[37.5608,126.995],[37.5626,126.9933],[37.5664,126.9926]]},{"kind":"subway","c":"l2","label":"2호선","from":"을지로3가","to":"을지로입구","pts":[[37.5663,126.9911],[37.566,126.9822]]}],"walks":[[[37.48506,127.01181],[37.4849,127.0163]],[[37.5664,126.9926],[37.5663,126.9911]],[[37.566,126.9822],[37.57,126.98]]]},"dogok":{"duration":25,"steps":[{"kind":"subway","c":"l3","label":"3호선","from":"남부터미널","to":"도곡","pts":[[37.4849,127.0163],[37.4832,127.0176],[37.4826,127.0196],[37.4859,127.0441],[37.4909,127.0553]]}],"walks":[[[37.48506,127.01181],[37.4849,127.0163]],[[37.4909,127.0553],[37.49,127.05]]]}}},{"id":"dong","name":"장안동 동트리움","sub":"동대문구 장안동 · 2022 준공","addr":"서울특별시 동대문구 한천로 204","lat":37.57912,"lng":127.068828,"type":"s1","typeShort":"신혼Ⅰ","verdict":"월 40만원대, 소득기준 확인","count":2,"quota":6,"apps":51,"py":{"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","pinPy":"18평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":8,"pricing":{"max":{"dep":"8,745만~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"costSub":"최대전환 기준","nam":41,"dogok":51,"sum":92,"pros":["18평 월 40만원대 가성비"],"cons":["비역세권 · 신혼Ⅰ 소득기준 확인"],"units":{"gt80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"],"le80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"]},"media":{"photos":[{"src":"media/dong/photo_01.webp","cap":"B동 정면 외관"},{"src":"media/dong/photo_02.webp","cap":"A동 정면 외관"},{"src":"media/dong/photo_03.webp","cap":"거실·주방 통합 전경"},{"src":"media/dong/photo_04.webp","cap":"거실 창호 전경"},{"src":"media/dong/photo_05.webp","cap":"침실 1"},{"src":"media/dong/photo_06.webp","cap":"주방 싱크대·식탁등"},{"src":"media/dong/photo_07.webp","cap":"침실 2 (완강기)"},{"src":"media/dong/photo_08.webp","cap":"욕실 전경"}],"plans":[{"src":"media/dong/plan_01.webp","cap":"B동 7층(703호) 평면도"},{"src":"media/dong/plan_02.webp","cap":"A동 4층(407호) 평면도"}],"pdfs":{"photos":[{"label":"B동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68653788"},{"label":"A동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68654227"}],"plans":[{"label":"B동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644069"},{"label":"A동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644157"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2230","d":"배봉초·전농우성 (12분)"},{"c":"l1","b":"1호선","d":"청량리역 환승 (13분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"지선 2233→간선 262 46분"},"dogok":{"time":"51분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2013","d":"배봉초·전농우성 (15분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"지선 2211→경의중앙(회기)→수인분당 54분"}},"geom":{"euljiro":{"duration":40,"steps":[{"kind":"bus","c":"bgreen","label":"지선 2230","from":"배봉초등학교.전농우성아파트","to":"청량리역환승센터","pts":[[37.5788,127.0675],[37.5778,127.0586],[37.578,127.0577],[37.5853,127.0525],[37.5857,127.0515],[37.5805,127.0457]]},{"kind":"subway","c":"l1","label":"1호선","from":"청량리","to":"종각","pts":[[37.5802,127.0453],[37.5782,127.0389],[37.578,127.0312],[37.5736,127.0179],[37.5712,127.0084],[37.5702,126.9832]]}],"walks":[[[37.57912,127.06883],[37.5788,127.0675]],[[37.5805,127.0457],[37.5802,127.0453]],[[37.5702,126.9832],[37.57,126.98]]]},"dogok":{"duration":56,"steps":[{"kind":"bus","c":"bgreen","label":"지선 2013","from":"배봉초등학교.전농우성아파트","to":"한양대부속고등학교","pts":[[37.5788,127.0675],[37.5777,127.0579],[37.5751,127.0538],[37.5704,127.0491],[37.5656,127.0417],[37.5623,127.0416],[37.5604,127.0411]]},{"kind":"subway","c":"sb","label":"수인분당선","from":"왕십리","to":"도곡","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.5534,127.0409],[37.5518,127.0435],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.491,127.0554]]}],"walks":[[[37.57912,127.06883],[37.5788,127.0675]],[[37.5604,127.0411],[37.5615,127.0387]],[[37.491,127.0554],[37.49,127.05]]]}}},{"id":"seg","name":"세곡 강남투엠캐슬","sub":"강남구 세곡동 · 2019.07 준공","addr":"서울특별시 강남구 헌릉로569길 3","lat":37.466806,"lng":127.101327,"type":"s2","typeShort":"신혼Ⅱ","verdict":"환경 쾌적, 관리비·경쟁 부담","count":3,"quota":9,"apps":164,"py":{"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","pinPy":"17~20평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":3,"pricing":{"le80":{"dep":"1억 9,166만~1억 9,643만","rent":"25~26만","realMin":67,"realMax":69,"realMed":69},"gt80":{"dep":"2억 1,904만~2억 2,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"costSub":"관리비 약 30만","nam":53,"dogok":49,"sum":102,"pros":["단열·주변환경 우수 · 17~20평"],"cons":["관리비 약 30만 · 18.2:1 경쟁"],"units":{"gt80":["505호(5층): 전용 20.3평 · 보증 2억 2,263만/월 28.7만 (실질 78만)","506호(5층): 전용 17.8평 · 보증 2억 1,904만/월 28.2만 (실질 76만)","810호(8층): 전용 16.9평 · 보증 2억 2,449만/월 29.0만 (실질 78만)"],"le80":["505호(5층): 전용 20.3평 · 보증 1억 9,480만/월 25.7만 (실질 69만)","506호(5층): 전용 17.8평 · 보증 1억 9,166만/월 25.3만 (실질 67만)","810호(8층): 전용 16.9평 · 보증 1억 9,643만/월 25.9만 (실질 69만)"]},"media":{"photos":[{"src":"media/seg/photo_01.webp","cap":"외관·거실·욕실 사진시트"},{"src":"media/seg/photo_02.webp","cap":"거실 창호 전경"},{"src":"media/seg/photo_03.webp","cap":"주방 ㄱ자 싱크대"},{"src":"media/seg/photo_04.webp","cap":"침실 2 및 욕실 입구"}],"plans":[{"src":"media/seg/plan_01.webp","cap":"5층 평면도 (505·506호)"},{"src":"media/seg/plan_02.webp","cap":"8층 평면도 (810호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657534"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657533"}]}},"transit":{"euljiro":{"time":"53분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bred","b":"직행 9200","d":"은곡마을·LH이편한세상 (45분)"},{"c":"end","b":"","d":"을지로1가·종로 하차"}],"alt":"강남06-2→수인분당(수서)→2호선(왕십리) 65분"},"dogok":{"time":"49분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bblue","b":"간선 741","d":"은곡마을·LH이편한세상 (19분)"},{"c":"bteal","b":"일반 11-3","d":"양재꽃시장 환승 (18분)"},{"c":"end","b":"","d":"군인공제회관 하차"}],"alt":"강남06-2→수인분당/3호선(수서→도곡) 40~41분"}},"geom":{"euljiro":{"duration":49,"steps":[{"kind":"bus","c":"bred","label":"직행 9200","from":"은곡마을.LH이편한세상","to":"을지로1가·종로","pts":[[37.4655,127.1027],[37.4658,127.0983],[37.4655,127.0963],[37.4554,127.0651],[37.456,127.0627],[37.4623,127.0479],[37.4657,127.0433],[37.4649,127.041],[37.4654,127.0384],[37.4739,127.0304],[37.4766,127.0288],[37.511,127.0158],[37.5149,127.0157],[37.5183,127.017],[37.52,127.0184],[37.5222,127.0179],[37.5303,127.0103],[37.5386,127.0044],[37.5407,127.0037],[37.5423,127.0017],[37.5565,126.9927],[37.559,126.992],[37.5605,126.9895],[37.5628,126.9889],[37.5645,126.9878],[37.5662,126.9876],[37.5663,126.9835],[37.5666,126.9829]]}],"walks":[[[37.46681,127.10133],[37.4655,127.1027]],[[37.5666,126.9829],[37.57,126.98]]]},"dogok":{"duration":44,"steps":[{"kind":"bus","c":"bblue","label":"간선 741","from":"은곡마을.LH이편한세상","to":"매헌시민의숲","pts":[[37.4655,127.1027],[37.4658,127.0983],[37.4655,127.0963],[37.4556,127.0663],[37.4554,127.0644],[37.4633,127.0461],[37.4693,127.0394]]},{"kind":"bus","c":"bteal","label":"일반 11-3","from":"양재2동주민센터.양재꽃시장","to":"군인공제회관","pts":[[37.4695,127.0397],[37.4713,127.039],[37.4795,127.0388],[37.4818,127.0372],[37.4841,127.0349],[37.4846,127.0351],[37.4859,127.0447]]}],"walks":[[[37.46681,127.10133],[37.4655,127.1027]],[[37.4693,127.0394],[37.4695,127.0397]],[[37.4859,127.0447],[37.49,127.05]]]}}},{"id":"nok","name":"은평 녹번타워","sub":"은평구 녹번동 · 2025.02 신축","addr":"서울특별시 은평구 응암로 356","lat":37.60274,"lng":126.922854,"type":"s1","typeShort":"신혼Ⅰ","verdict":"21.5평 신축, 1호 공급","count":1,"quota":3,"apps":73,"py":{"exclStr":"21.5평","suppStr":"29.8평","pinPy":"22평"},"rooms":"방2 · 거실","areaPts":15,"condPts":8,"oddsPts":2,"pricing":{"max":{"dep":"1억 263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"costSub":"최대전환 기준","nam":40,"dogok":72,"sum":112,"pros":["전용 21.5평 최대 · 25년 신축"],"cons":["단 1호(24.3:1) · 도곡 72분"],"units":{"gt80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"],"le80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"]},"media":{"photos":[{"src":"media/nok/photo_01.webp","cap":"건물 정면 외관"},{"src":"media/nok/photo_02.webp","cap":"건물 코너 외관"},{"src":"media/nok/photo_03.webp","cap":"거실 창호 전경"},{"src":"media/nok/photo_04.webp","cap":"주방 싱크대 정면"},{"src":"media/nok/photo_05.webp","cap":"주방·다용도실 전경"},{"src":"media/nok/photo_06.webp","cap":"침실 1 (발코니)"},{"src":"media/nok/photo_07.webp","cap":"침실 2 (붙박이장)"},{"src":"media/nok/photo_08.webp","cap":"욕실 (샤워부스)"}],"plans":[{"src":"media/nok/plan_01.webp","cap":"5층 평면도 (504호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603698"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603697"}]}},"transit":{"euljiro":{"time":"40분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"7분"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 직통 (31분)"},{"c":"end","b":"","d":"을지로입구역·광교 하차"}],"alt":"간선 707(녹번초 도보 3분)→광화문 환승 36분"},"dogok":{"time":"72분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"6분"},{"c":"l6","b":"6호선","d":"역촌역 (1분)"},{"c":"l3","b":"3호선","d":"불광역 환승 (44분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"간선 707·752→3호선(녹번→매봉) 67분"}},"geom":{"euljiro":{"duration":40,"steps":[{"kind":"bus","c":"bblue","label":"간선 702A·702B","from":"본서부병원","to":"을지로입구역.광교","pts":[[37.6006,126.9236],[37.6014,126.9278],[37.6006,126.9357],[37.5946,126.9406],[37.5919,126.9411],[37.5904,126.9423],[37.5838,126.9494],[37.5811,126.951],[37.5659,126.9664],[37.5659,126.9669],[37.5688,126.9699],[37.5702,126.9723],[37.5702,126.9821],[37.5697,126.9826]]}],"walks":[[[37.60274,126.92285],[37.6006,126.9236]],[[37.5697,126.9826],[37.57,126.98]]]},"dogok":{"duration":67,"steps":[{"kind":"subway","c":"l6","label":"6호선","from":"역촌","to":"불광","pts":[[37.6061,126.9228],[37.6074,126.9238],[37.609,126.9269],[37.611,126.9297]]},{"kind":"subway","c":"l3","label":"3호선","from":"불광","to":"도곡","pts":[[37.6101,126.9302],[37.605,126.9346],[37.6017,126.9353],[37.5996,126.9365],[37.5945,126.9407],[37.5922,126.9412],[37.591,126.9418],[37.5841,126.9492],[37.5809,126.9514],[37.5731,126.9594],[37.5727,126.962],[37.5744,126.9673],[37.5761,126.97],[37.5755,126.977],[37.5759,126.9803],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5601,126.997],[37.559,127.0031],[37.5591,127.0058],[37.5586,127.0073],[37.5575,127.0088],[37.5492,127.0153],[37.5467,127.0165],[37.543,127.0169],[37.5412,127.0176],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.5142,127.0142],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.5006,127.0082],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4826,127.0198],[37.486,127.0443],[37.4909,127.0553]]}],"walks":[[[37.60274,126.92285],[37.6061,126.9228]],[[37.611,126.9297],[37.6101,126.9302]],[[37.4909,127.0553],[37.49,127.05]]]}}}],"workplaces":{"euljiro":{"lat":37.57,"lng":126.98,"label":"을지로"},"dogok":{"lat":37.49,"lng":127.05,"label":"도곡"}}}</script>
+<div class="tm" id="table-modal" role="dialog" aria-modal="true" aria-label="6곳 비교표">
+  <div class="tm-card">
+    <div class="tm-head">
+      <h2 class="tm-title">6곳 상세 비교표</h2>
+      <div class="tm-filters">
+        <button type="button" class="tm-pill on" data-tm-tf="all">전체</button>
+        <button type="button" class="tm-pill" data-tm-tf="s2">신혼Ⅱ</button>
+        <button type="button" class="tm-pill" data-tm-tf="s1">신혼Ⅰ</button>
+        <button type="button" class="tm-close" id="tm-close" aria-label="표 닫기">✕</button>
+      </div>
+    </div>
+    <div class="tm-wrap" id="tm-wrap"></div>
+    <div class="tm-foot">총 월부담 = 월세 + 보증금 80%(연 3.3%) + 관리비(추정 포함) · 소득 80%↑ 일괄 · 배점: 출퇴근40·집30·총비용30 · 행 클릭 시 지도로 이동</div>
+  </div>
+</div>
+
+<script id="gz-data" type="application/json">{"items":[{"id":"dap","name":"답십리 530-14","sub":"동대문구 답십리동 · 2025.08 신축","addr":"서울특별시 동대문구 황물로 150","lat":37.566377,"lng":127.054698,"type":"s2","typeShort":"신혼Ⅱ","verdict":"역세권 신축, 비용 부담","count":8,"quota":24,"py":{"exclMin":16.9,"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","pinPy":"17평"},"rooms":"방2 · 욕실2","areaPts":14,"condPts":7,"pricing":{"gt80":{"dep":"3억 778만~3억 2,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"mgmt":20,"mgmtEst":false,"mgmtNote":"관리비 약 20만 포함","nam":25,"dogok":42,"sum":67,"pros":["역 도보 3분 · 주차 195대"],"cons":["저층 6호 뷰 막힘"],"units":{"gt80":["1403호(14층): 전용 17.0평 · 보증 3억 2,496만/월 45.5만 (실질 117만)","201호(2층): 전용 17.0평 · 보증 3억 910만/월 43.3만 (실질 111만)","2~4층 6호: 전용 16.9평 · 실질 111~112만"]},"media":{"photos":[{"src":"media/dap/photo_01.webp","cap":"건물 외관"},{"src":"media/dap/photo_02.webp","cap":"C타입 거실"},{"src":"media/dap/photo_03.webp","cap":"C타입 주방·냉장고장"},{"src":"media/dap/photo_04.webp","cap":"B타입 거실·중문"},{"src":"media/dap/photo_05.webp","cap":"안방·붙박이장"},{"src":"media/dap/photo_06.webp","cap":"침실 2"},{"src":"media/dap/photo_07.webp","cap":"C타입 파우더룸"},{"src":"media/dap/photo_08.webp","cap":"욕실·샤워부스"}],"plans":[{"src":"media/dap/plan_01.webp","cap":"기준층 배치도(2~15층)"},{"src":"media/dap/plan_02.webp","cap":"A·B타입 평면도(1403호)"},{"src":"media/dap/plan_03.webp","cap":"B1·C타입 평면도"}],"pdfs":{"photos":[{"label":"B타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642696"},{"label":"C타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642695"}],"plans":[{"label":"현황도 (A·B·B1·C·C1타입) PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642694"}]}},"transit":{"euljiro":{"time":"25분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"l2","b":"2호선","d":"왕십리역 환승 (10분)"},{"c":"end","b":"","d":"을지로입구역 · 도보 3분"}],"alt":"직행 9301 무환승 33분"},"dogok":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"5호선→7호선(군자)→수인분당(강남구청) 44분"}},"geom":{"euljiro":{"duration":26,"steps":[{"kind":"subway","c":"l5","label":"5호선","from":"답십리","to":"왕십리","pts":[[37.5671,127.0524],[37.5686,127.05],[37.5686,127.0474],[37.5657,127.0422],[37.5618,127.0372]]},{"kind":"subway","c":"l2","label":"2호선","from":"왕십리","to":"을지로입구","pts":[[37.5612,127.0373],[37.5613,127.0354],[37.5627,127.0331],[37.5646,127.0284],[37.5657,127.0208],[37.5649,127.0117],[37.566,127.0077],[37.5669,127.0025],[37.566,126.9822]]}],"walks":[[[37.56638,127.0547],[37.5671,127.0524]],[[37.5618,127.0372],[37.5612,127.0373]],[[37.566,126.9822],[37.57,126.98]]]},"dogok":{"duration":44,"steps":[{"kind":"subway","c":"l5","label":"5호선","from":"답십리","to":"왕십리","pts":[[37.5671,127.0524],[37.5686,127.05],[37.5686,127.0474],[37.5657,127.0422],[37.5618,127.0372]]},{"kind":"subway","c":"sb","label":"수인분당선","from":"왕십리","to":"도곡","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.5534,127.0409],[37.5518,127.0435],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.491,127.0554]]}],"walks":[[[37.56638,127.0547],[37.5671,127.0524]],[[37.5618,127.0372],[37.5615,127.0387]],[[37.491,127.0554],[37.49,127.05]]]}},"naverDirs":{"euljiro":"https://map.naver.com/p/directions/14143664.2823,4518349.2352,%EB%8B%B5%EC%8B%AD%EB%A6%AC%20530-14/14135593.8418,4518296.2894,%EC%9D%84%EC%A7%80%EB%A1%9C%EC%9E%85%EA%B5%AC%EC%97%AD/-/transit","dogok":"https://map.naver.com/p/directions/14143664.2823,4518349.2352,%EB%8B%B5%EC%8B%AD%EB%A6%AC%20530-14/14143764.6925,4507754.6024,%EB%8F%84%EA%B3%A1%EC%97%AD/-/transit"}},{"id":"mig","name":"응암 미가 마하나임","sub":"은평구 응암동 · 2026.05 첫입주","addr":"서울특별시 은평구 응암로 222","lat":37.591736,"lng":126.917864,"type":"s2","typeShort":"신혼Ⅱ","verdict":"72호 공급 최대, 도곡 멀어","count":72,"quota":180,"py":{"exclMin":15.2,"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","pinPy":"15~23평"},"rooms":"방3 · 욕실2","areaPts":14,"condPts":9,"pricing":{"gt80":{"dep":"2억 4,320만~2억 9,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"mgmt":15,"mgmtEst":true,"mgmtNote":"관리비 약 15만 추정(첫입주)","nam":42,"dogok":70,"sum":112,"pros":["72호로 가장 넉넉 · 3룸 첫입주"],"cons":["도곡 편도 70분"],"units":{"gt80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 83~88만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 93~100만"]},"media":{"photos":[{"src":"media/mig/photo_01.webp","cap":"건물 외관"},{"src":"media/mig/photo_02.webp","cap":"거실(A타입)"},{"src":"media/mig/photo_03.webp","cap":"주방·냉장고장"},{"src":"media/mig/photo_04.webp","cap":"안방(B타입)"},{"src":"media/mig/photo_05.webp","cap":"침실 2·양면창"},{"src":"media/mig/photo_06.webp","cap":"침실 3·붙박이장"},{"src":"media/mig/photo_07.webp","cap":"거실 욕실"},{"src":"media/mig/photo_08.webp","cap":"다용도실·보일러"}],"plans":[{"src":"media/mig/plan_01.webp","cap":"오피스텔 평면도(3~5층)"},{"src":"media/mig/plan_02.webp","cap":"오피스텔 면적표(3~5층)"},{"src":"media/mig/plan_03.webp","cap":"아파트 평면도(6~20층)"},{"src":"media/mig/plan_04.webp","cap":"아파트 면적표(6~20층)"}],"pdfs":{"photos":[{"label":"A타입(1·4호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650015"},{"label":"B타입(2·3호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650016"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69463284"}]}},"transit":{"euljiro":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (5분)"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 환승 (32분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"지선→3호선(녹번)→1호선(종로3가) 39분"},"dogok":{"time":"70분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (10분)"},{"c":"l3","b":"3호선","d":"녹번역 환승 (42분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 하차 동일 70분"}},"geom":{"euljiro":{"duration":41,"steps":[{"kind":"bus","c":"bgreen","label":"지선 7025·7730","from":"응암3동주민센터","to":"본서부병원","pts":[[37.5915,126.9177],[37.5952,126.9187],[37.5999,126.9222],[37.6006,126.9236]]},{"kind":"bus","c":"bblue","label":"간선 702A·702B","from":"본서부병원","to":"을지로입구역.광교","pts":[[37.6006,126.9236],[37.6014,126.9278],[37.6006,126.9357],[37.5946,126.9406],[37.5919,126.9411],[37.5904,126.9423],[37.5838,126.9494],[37.5811,126.951],[37.5659,126.9664],[37.5659,126.9669],[37.5688,126.9699],[37.5702,126.9723],[37.5702,126.9821],[37.5697,126.9826]]}],"walks":[[[37.59174,126.91786],[37.5915,126.9177]],[[37.6006,126.9236],[37.6006,126.9236]],[[37.5697,126.9826],[37.57,126.98]]]},"dogok":{"duration":72,"steps":[{"kind":"bus","c":"bgreen","label":"지선 7025·7730","from":"응암3동주민센터","to":"녹번역","pts":[[37.5915,126.9177],[37.5952,126.9187],[37.6003,126.9227],[37.6014,126.9278],[37.6008,126.9342]]},{"kind":"subway","c":"l3","label":"3호선","from":"녹번","to":"매봉","pts":[[37.6009,126.9358],[37.5945,126.9407],[37.5919,126.9413],[37.5905,126.9422],[37.5841,126.9492],[37.5809,126.9514],[37.5731,126.9594],[37.5727,126.962],[37.5744,126.9673],[37.5761,126.97],[37.5755,126.977],[37.5759,126.9803],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5601,126.997],[37.559,127.0031],[37.5591,127.0058],[37.5586,127.0073],[37.5575,127.0088],[37.5492,127.0153],[37.5467,127.0165],[37.543,127.0169],[37.5412,127.0176],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.5142,127.0142],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.5006,127.0082],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4827,127.0188],[37.4826,127.0201],[37.4859,127.0441],[37.487,127.0469]]}],"walks":[[[37.59174,126.91786],[37.5915,126.9177]],[[37.6008,126.9342],[37.6009,126.9358]],[[37.487,127.0469],[37.49,127.05]]]}},"naverDirs":{"euljiro":"https://map.naver.com/p/directions/14128431.9911,4521911.2618,%EC%9D%91%EC%95%94%20%EB%AF%B8%EA%B0%80%20%EB%A7%88%ED%95%98%EB%82%98%EC%9E%84/14135593.8418,4518296.2894,%EC%9D%84%EC%A7%80%EB%A1%9C%EC%9E%85%EA%B5%AC%EC%97%AD/-/transit","dogok":"https://map.naver.com/p/directions/14128431.9911,4521911.2618,%EC%9D%91%EC%95%94%20%EB%AF%B8%EA%B0%80%20%EB%A7%88%ED%95%98%EB%82%98%EC%9E%84/14143764.6925,4507754.6024,%EB%8F%84%EA%B3%A1%EC%97%AD/-/transit"}},{"id":"dk","name":"서초 DK밸리뷰시티","sub":"서초구 서초동 · 2019.12 준공","addr":"서울특별시 서초구 반포대로14길 14","lat":37.485055,"lng":127.011811,"type":"s2","typeShort":"신혼Ⅱ","verdict":"출퇴근 최단, 11평 협소","count":2,"quota":6,"py":{"exclMin":11.4,"exclStr":"11.4평","suppStr":"15.7평","pinPy":"11평"},"rooms":"방2 · 욕실1","areaPts":6,"condPts":5,"pricing":{"gt80":{"dep":"1억 9,356만~1억 9,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"mgmt":10,"mgmtEst":false,"mgmtNote":"관리비 약 10만 포함(8~13만)","nam":41,"dogok":25,"sum":66,"pros":["도곡 25분 직결 · 서초 입지"],"cons":["전용 11.4평 · 저층 채광 약함"],"units":{"gt80":["2동204호(2층): 전용 11.4평 · 보증 1억 9,356만/월 25.0만 (실질 68만)","2동404호(4층): 전용 11.4평 · 보증 1억 9,793만/월 25.5만 (실질 69만)"]},"media":{"photos":[{"src":"media/dk/photo_01.webp","cap":"건물 외관"},{"src":"media/dk/photo_02.webp","cap":"거실"},{"src":"media/dk/photo_03.webp","cap":"주방"},{"src":"media/dk/photo_04.webp","cap":"침실 1"},{"src":"media/dk/photo_05.webp","cap":"거실·방 중문"},{"src":"media/dk/photo_06.webp","cap":"침실 2"},{"src":"media/dk/photo_07.webp","cap":"욕실"}],"plans":[{"src":"media/dk/plan_01.webp","cap":"2층 204호 평면도"},{"src":"media/dk/plan_02.webp","cap":"4층 404호 평면도"}],"pdfs":{"photos":[{"label":"102동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676817"}],"plans":[{"label":"102동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676816"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 (22분)"},{"c":"l2","b":"2호선","d":"을지로3가역 환승 (2분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"3호선→1호선 종각 41분 · 을지로3가 무환승 48분"},"dogok":{"time":"25분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 직통 (6분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 직통 25분 · 지선 3420 33분"}},"geom":{"euljiro":{"duration":42,"steps":[{"kind":"subway","c":"l3","label":"3호선","from":"남부터미널","to":"을지로3가","pts":[[37.4849,127.0163],[37.4873,127.0149],[37.4983,127.0126],[37.4994,127.0113],[37.5006,127.0082],[37.5015,127.0067],[37.5068,127.004],[37.5082,127.004],[37.5098,127.0052],[37.512,127.0096],[37.5197,127.0279],[37.527,127.0284],[37.5306,127.025],[37.5412,127.0176],[37.543,127.0169],[37.5467,127.0165],[37.5486,127.0156],[37.5577,127.0086],[37.559,127.0062],[37.559,127.0031],[37.5601,126.997],[37.5608,126.995],[37.5626,126.9933],[37.5664,126.9926]]},{"kind":"subway","c":"l2","label":"2호선","from":"을지로3가","to":"을지로입구","pts":[[37.5663,126.9911],[37.566,126.9822]]}],"walks":[[[37.48506,127.01181],[37.4849,127.0163]],[[37.5664,126.9926],[37.5663,126.9911]],[[37.566,126.9822],[37.57,126.98]]]},"dogok":{"duration":25,"steps":[{"kind":"subway","c":"l3","label":"3호선","from":"남부터미널","to":"도곡","pts":[[37.4849,127.0163],[37.4832,127.0176],[37.4826,127.0196],[37.4859,127.0441],[37.4909,127.0553]]}],"walks":[[[37.48506,127.01181],[37.4849,127.0163]],[[37.4909,127.0553],[37.49,127.05]]]}},"naverDirs":{"euljiro":"https://map.naver.com/p/directions/14138890.1233,4506934.5924,%EC%84%9C%EC%B4%88%20DK%EB%B0%B8%EB%A6%AC%EB%B7%B0%EC%8B%9C%ED%8B%B0/14135593.8418,4518296.2894,%EC%9D%84%EC%A7%80%EB%A1%9C%EC%9E%85%EA%B5%AC%EC%97%AD/-/transit","dogok":"https://map.naver.com/p/directions/14138890.1233,4506934.5924,%EC%84%9C%EC%B4%88%20DK%EB%B0%B8%EB%A6%AC%EB%B7%B0%EC%8B%9C%ED%8B%B0/14143764.6925,4507754.6024,%EB%8F%84%EA%B3%A1%EC%97%AD/-/transit"}},{"id":"dong","name":"장안동 동트리움","sub":"동대문구 장안동 · 2022 준공","addr":"서울특별시 동대문구 한천로 204","lat":37.57912,"lng":127.068828,"type":"s1","typeShort":"신혼Ⅰ","verdict":"총 50만 가성비, 소득기준 확인","count":2,"quota":6,"py":{"exclMin":18.0,"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","pinPy":"18평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"pricing":{"max":{"dep":"8,745만~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"mgmt":10,"mgmtEst":true,"mgmtNote":"관리비 약 10만 추정(최대전환)","nam":41,"dogok":51,"sum":92,"pros":["18평 총 50만 최저 부담"],"cons":["비역세권 · 신혼Ⅰ 소득기준 확인"],"units":{"gt80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"]},"media":{"photos":[{"src":"media/dong/photo_01.webp","cap":"B동 정면 외관"},{"src":"media/dong/photo_02.webp","cap":"A동 정면 외관"},{"src":"media/dong/photo_03.webp","cap":"거실·주방 통합 전경"},{"src":"media/dong/photo_04.webp","cap":"거실 창호 전경"},{"src":"media/dong/photo_05.webp","cap":"침실 1"},{"src":"media/dong/photo_06.webp","cap":"주방 싱크대·식탁등"},{"src":"media/dong/photo_07.webp","cap":"침실 2 (완강기)"},{"src":"media/dong/photo_08.webp","cap":"욕실 전경"}],"plans":[{"src":"media/dong/plan_01.webp","cap":"B동 7층(703호) 평면도"},{"src":"media/dong/plan_02.webp","cap":"A동 4층(407호) 평면도"}],"pdfs":{"photos":[{"label":"B동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68653788"},{"label":"A동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68654227"}],"plans":[{"label":"B동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644069"},{"label":"A동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644157"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2230","d":"배봉초·전농우성 (12분)"},{"c":"l1","b":"1호선","d":"청량리역 환승 (13분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"지선 2233→간선 262 46분"},"dogok":{"time":"51분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2013","d":"배봉초·전농우성 (15분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"지선 2211→경의중앙(회기)→수인분당 54분"}},"geom":{"euljiro":{"duration":40,"steps":[{"kind":"bus","c":"bgreen","label":"지선 2230","from":"배봉초등학교.전농우성아파트","to":"청량리역환승센터","pts":[[37.5788,127.0675],[37.5778,127.0586],[37.578,127.0577],[37.5853,127.0525],[37.5857,127.0515],[37.5805,127.0457]]},{"kind":"subway","c":"l1","label":"1호선","from":"청량리","to":"종각","pts":[[37.5802,127.0453],[37.5782,127.0389],[37.578,127.0312],[37.5736,127.0179],[37.5712,127.0084],[37.5702,126.9832]]}],"walks":[[[37.57912,127.06883],[37.5788,127.0675]],[[37.5805,127.0457],[37.5802,127.0453]],[[37.5702,126.9832],[37.57,126.98]]]},"dogok":{"duration":56,"steps":[{"kind":"bus","c":"bgreen","label":"지선 2013","from":"배봉초등학교.전농우성아파트","to":"한양대부속고등학교","pts":[[37.5788,127.0675],[37.5777,127.0579],[37.5751,127.0538],[37.5704,127.0491],[37.5656,127.0417],[37.5623,127.0416],[37.5604,127.0411]]},{"kind":"subway","c":"sb","label":"수인분당선","from":"왕십리","to":"도곡","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.5534,127.0409],[37.5518,127.0435],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.491,127.0554]]}],"walks":[[[37.57912,127.06883],[37.5788,127.0675]],[[37.5604,127.0411],[37.5615,127.0387]],[[37.491,127.0554],[37.49,127.05]]]}},"naverDirs":{"euljiro":"https://map.naver.com/p/directions/14145237.2267,4520139.0163,%EC%9E%A5%EC%95%88%EB%8F%99%20%EB%8F%99%ED%8A%B8%EB%A6%AC%EC%9B%80/14135593.8418,4518296.2894,%EC%9D%84%EC%A7%80%EB%A1%9C%EC%9E%85%EA%B5%AC%EC%97%AD/-/transit","dogok":"https://map.naver.com/p/directions/14145237.2267,4520139.0163,%EC%9E%A5%EC%95%88%EB%8F%99%20%EB%8F%99%ED%8A%B8%EB%A6%AC%EC%9B%80/14143764.6925,4507754.6024,%EB%8F%84%EA%B3%A1%EC%97%AD/-/transit"}},{"id":"seg","name":"세곡 강남투엠캐슬","sub":"강남구 세곡동 · 2019.07 준공","addr":"서울특별시 강남구 헌릉로569길 3","lat":37.466806,"lng":127.101327,"type":"s2","typeShort":"신혼Ⅱ","verdict":"환경 쾌적, 관리비 30만 부담","count":3,"quota":9,"py":{"exclMin":16.9,"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","pinPy":"17~20평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"pricing":{"gt80":{"dep":"2억 1,904만~2억 2,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"mgmt":30,"mgmtEst":false,"mgmtNote":"관리비 약 30만 포함","nam":53,"dogok":49,"sum":102,"pros":["단열·주변환경 우수 · 17~20평"],"cons":["관리비 약 30만 · 비역세권"],"units":{"gt80":["505호(5층): 전용 20.3평 · 보증 2억 2,263만/월 28.7만 (실질 78만)","506호(5층): 전용 17.8평 · 보증 2억 1,904만/월 28.2만 (실질 76만)","810호(8층): 전용 16.9평 · 보증 2억 2,449만/월 29.0만 (실질 78만)"]},"media":{"photos":[{"src":"media/seg/photo_01.webp","cap":"외관·거실·욕실 사진시트"},{"src":"media/seg/photo_02.webp","cap":"거실 창호 전경"},{"src":"media/seg/photo_03.webp","cap":"주방 ㄱ자 싱크대"},{"src":"media/seg/photo_04.webp","cap":"침실 2 및 욕실 입구"}],"plans":[{"src":"media/seg/plan_01.webp","cap":"5층 평면도 (505·506호)"},{"src":"media/seg/plan_02.webp","cap":"8층 평면도 (810호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657534"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657533"}]}},"transit":{"euljiro":{"time":"53분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bred","b":"직행 9200","d":"은곡마을·LH이편한세상 (45분)"},{"c":"end","b":"","d":"을지로1가·종로 하차"}],"alt":"강남06-2→수인분당(수서)→2호선(왕십리) 65분"},"dogok":{"time":"49분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bblue","b":"간선 741","d":"은곡마을·LH이편한세상 (19분)"},{"c":"bteal","b":"일반 11-3","d":"양재꽃시장 환승 (18분)"},{"c":"end","b":"","d":"군인공제회관 하차"}],"alt":"강남06-2→수인분당/3호선(수서→도곡) 40~41분"}},"geom":{"euljiro":{"duration":49,"steps":[{"kind":"bus","c":"bred","label":"직행 9200","from":"은곡마을.LH이편한세상","to":"을지로1가·종로","pts":[[37.4655,127.1027],[37.4658,127.0983],[37.4655,127.0963],[37.4554,127.0651],[37.456,127.0627],[37.4623,127.0479],[37.4657,127.0433],[37.4649,127.041],[37.4654,127.0384],[37.4739,127.0304],[37.4766,127.0288],[37.511,127.0158],[37.5149,127.0157],[37.5183,127.017],[37.52,127.0184],[37.5222,127.0179],[37.5303,127.0103],[37.5386,127.0044],[37.5407,127.0037],[37.5423,127.0017],[37.5565,126.9927],[37.559,126.992],[37.5605,126.9895],[37.5628,126.9889],[37.5645,126.9878],[37.5662,126.9876],[37.5663,126.9835],[37.5666,126.9829]]}],"walks":[[[37.46681,127.10133],[37.4655,127.1027]],[[37.5666,126.9829],[37.57,126.98]]]},"dogok":{"duration":44,"steps":[{"kind":"bus","c":"bblue","label":"간선 741","from":"은곡마을.LH이편한세상","to":"매헌시민의숲","pts":[[37.4655,127.1027],[37.4658,127.0983],[37.4655,127.0963],[37.4556,127.0663],[37.4554,127.0644],[37.4633,127.0461],[37.4693,127.0394]]},{"kind":"bus","c":"bteal","label":"일반 11-3","from":"양재2동주민센터.양재꽃시장","to":"군인공제회관","pts":[[37.4695,127.0397],[37.4713,127.039],[37.4795,127.0388],[37.4818,127.0372],[37.4841,127.0349],[37.4846,127.0351],[37.4859,127.0447]]}],"walks":[[[37.46681,127.10133],[37.4655,127.1027]],[[37.4693,127.0394],[37.4695,127.0397]],[[37.4859,127.0447],[37.49,127.05]]]}},"naverDirs":{"euljiro":"https://map.naver.com/p/directions/14148854.9988,4504374.8061,%EC%84%B8%EA%B3%A1%20%EA%B0%95%EB%82%A8%ED%88%AC%EC%97%A0%EC%BA%90%EC%8A%AC/14135593.8418,4518296.2894,%EC%9D%84%EC%A7%80%EB%A1%9C%EC%9E%85%EA%B5%AC%EC%97%AD/-/transit","dogok":"https://map.naver.com/p/directions/14148854.9988,4504374.8061,%EC%84%B8%EA%B3%A1%20%EA%B0%95%EB%82%A8%ED%88%AC%EC%97%A0%EC%BA%90%EC%8A%AC/14143764.6925,4507754.6024,%EB%8F%84%EA%B3%A1%EC%97%AD/-/transit"}},{"id":"nok","name":"은평 녹번타워","sub":"은평구 녹번동 · 2025.02 신축","addr":"서울특별시 은평구 응암로 356","lat":37.60274,"lng":126.922854,"type":"s1","typeShort":"신혼Ⅰ","verdict":"21.5평 신축, 1호 공급","count":1,"quota":3,"py":{"exclMin":21.5,"exclStr":"21.5평","suppStr":"29.8평","pinPy":"22평"},"rooms":"방2 · 거실","areaPts":15,"condPts":8,"pricing":{"max":{"dep":"1억 263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"mgmt":12,"mgmtEst":false,"mgmtNote":"관리비 약 12만 포함(최대전환)","nam":40,"dogok":72,"sum":112,"pros":["전용 21.5평 최대 · 25년 신축"],"cons":["공급 단 1호 · 도곡 72분"],"units":{"gt80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"]},"media":{"photos":[{"src":"media/nok/photo_01.webp","cap":"건물 정면 외관"},{"src":"media/nok/photo_02.webp","cap":"건물 코너 외관"},{"src":"media/nok/photo_03.webp","cap":"거실 창호 전경"},{"src":"media/nok/photo_04.webp","cap":"주방 싱크대 정면"},{"src":"media/nok/photo_05.webp","cap":"주방·다용도실 전경"},{"src":"media/nok/photo_06.webp","cap":"침실 1 (발코니)"},{"src":"media/nok/photo_07.webp","cap":"침실 2 (붙박이장)"},{"src":"media/nok/photo_08.webp","cap":"욕실 (샤워부스)"}],"plans":[{"src":"media/nok/plan_01.webp","cap":"5층 평면도 (504호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603698"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603697"}]}},"transit":{"euljiro":{"time":"40분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"7분"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 직통 (31분)"},{"c":"end","b":"","d":"을지로입구역·광교 하차"}],"alt":"간선 707(녹번초 도보 3분)→광화문 환승 36분"},"dogok":{"time":"72분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"6분"},{"c":"l6","b":"6호선","d":"역촌역 (1분)"},{"c":"l3","b":"3호선","d":"불광역 환승 (44분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"간선 707·752→3호선(녹번→매봉) 67분"}},"geom":{"euljiro":{"duration":40,"steps":[{"kind":"bus","c":"bblue","label":"간선 702A·702B","from":"본서부병원","to":"을지로입구역.광교","pts":[[37.6006,126.9236],[37.6014,126.9278],[37.6006,126.9357],[37.5946,126.9406],[37.5919,126.9411],[37.5904,126.9423],[37.5838,126.9494],[37.5811,126.951],[37.5659,126.9664],[37.5659,126.9669],[37.5688,126.9699],[37.5702,126.9723],[37.5702,126.9821],[37.5697,126.9826]]}],"walks":[[[37.60274,126.92285],[37.6006,126.9236]],[[37.5697,126.9826],[37.57,126.98]]]},"dogok":{"duration":67,"steps":[{"kind":"subway","c":"l6","label":"6호선","from":"역촌","to":"불광","pts":[[37.6061,126.9228],[37.6074,126.9238],[37.609,126.9269],[37.611,126.9297]]},{"kind":"subway","c":"l3","label":"3호선","from":"불광","to":"도곡","pts":[[37.6101,126.9302],[37.605,126.9346],[37.6017,126.9353],[37.5996,126.9365],[37.5945,126.9407],[37.5922,126.9412],[37.591,126.9418],[37.5841,126.9492],[37.5809,126.9514],[37.5731,126.9594],[37.5727,126.962],[37.5744,126.9673],[37.5761,126.97],[37.5755,126.977],[37.5759,126.9803],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5601,126.997],[37.559,127.0031],[37.5591,127.0058],[37.5586,127.0073],[37.5575,127.0088],[37.5492,127.0153],[37.5467,127.0165],[37.543,127.0169],[37.5412,127.0176],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.5142,127.0142],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.5006,127.0082],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4826,127.0198],[37.486,127.0443],[37.4909,127.0553]]}],"walks":[[[37.60274,126.92285],[37.6061,126.9228]],[[37.611,126.9297],[37.6101,126.9302]],[[37.4909,127.0553],[37.49,127.05]]]}},"naverDirs":{"euljiro":"https://map.naver.com/p/directions/14128987.4753,4523457.3052,%EC%9D%80%ED%8F%89%20%EB%85%B9%EB%B2%88%ED%83%80%EC%9B%8C/14135593.8418,4518296.2894,%EC%9D%84%EC%A7%80%EB%A1%9C%EC%9E%85%EA%B5%AC%EC%97%AD/-/transit","dogok":"https://map.naver.com/p/directions/14128987.4753,4523457.3052,%EC%9D%80%ED%8F%89%20%EB%85%B9%EB%B2%88%ED%83%80%EC%9B%8C/14143764.6925,4507754.6024,%EB%8F%84%EA%B3%A1%EC%97%AD/-/transit"}}],"workplaces":{"euljiro":{"lat":37.57,"lng":126.98,"label":"을지로"},"dogok":{"lat":37.49,"lng":127.05,"label":"도곡"}},"subway":{"lines":[{"k":"l1","c":"#0052A4","pts":[[37.5962,127.0636],[37.5911,127.0601],[37.5871,127.0534],[37.5817,127.048],[37.5802,127.0453],[37.5785,127.0399],[37.578,127.0312],[37.5736,127.0179],[37.5712,127.0084],[37.5701,126.9772],[37.5643,126.977],[37.5607,126.9756],[37.5573,126.9727],[37.5556,126.9722],[37.5499,126.9714],[37.5359,126.971],[37.5332,126.9693],[37.5297,126.9644]]},{"k":"l2","c":"#00A84D","pts":[[37.5635,126.9753],[37.566,126.9794],[37.5669,127.0025],[37.5649,127.0117],[37.5657,127.0205],[37.5646,127.0284],[37.5613,127.0354],[37.5612,127.0406],[37.5604,127.0425],[37.5593,127.0431],[37.5493,127.0444],[37.5479,127.0455],[37.5404,127.0693]]},{"k":"l2","c":"#00A84D","pts":[[37.5404,127.0693],[37.5366,127.0831],[37.5381,127.0904],[37.5371,127.0932],[37.5193,127.1046],[37.5174,127.105],[37.5156,127.1044],[37.514,127.1024],[37.5123,127.0963],[37.5116,127.0883],[37.5117,127.0785],[37.5099,127.0667],[37.498,127.0276]]},{"k":"l2","c":"#00A84D","pts":[[37.498,127.0276],[37.4912,127.0058],[37.4902,127.0048],[37.4842,127.0037],[37.4827,127.0024],[37.4793,126.9908],[37.4763,126.984],[37.4766,126.9773],[37.4753,126.9703],[37.4754,126.9682],[37.4812,126.9527],[37.4824,126.9417],[37.4848,126.936],[37.4841,126.9268],[37.4888,126.9213],[37.4896,126.919],[37.4893,126.9165],[37.4864,126.911],[37.4849,126.9059],[37.485,126.9023],[37.4865,126.8988],[37.4888,126.8967],[37.4942,126.8946],[37.5011,126.8924],[37.5061,126.8928],[37.5104,126.8899],[37.5119,126.8898],[37.5167,126.8944],[37.528,126.8973],[37.5446,126.911],[37.5491,126.9134],[37.557,126.924]]},{"k":"l2","c":"#00A84D","pts":[[37.557,126.924],[37.5586,126.9269],[37.5552,126.9369],[37.5565,126.9413],[37.5573,126.9592],[37.5615,126.9673],[37.5635,126.9753]]},{"k":"l3","c":"#EF7C1C","pts":[[37.6366,126.9188],[37.6289,126.9194],[37.626,126.9201],[37.6218,126.9199],[37.62,126.9204],[37.6177,126.9224],[37.6145,126.9264],[37.6062,126.9338],[37.6048,126.9347],[37.6017,126.9353],[37.5945,126.9407],[37.5919,126.9413],[37.5905,126.9422],[37.584,126.9493],[37.5815,126.9509],[37.5754,126.9567],[37.5731,126.9594],[37.5726,126.9613],[37.5744,126.9673],[37.576,126.9698],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5602,126.9966],[37.559,127.0062],[37.5581,127.0081],[37.5486,127.0156],[37.5467,127.0165],[37.5413,127.0175],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4826,127.0198],[37.486,127.0446],[37.4946,127.0634],[37.4972,127.0743],[37.4969,127.0767],[37.4956,127.0784],[37.4856,127.0829],[37.4833,127.0859],[37.4828,127.0887],[37.4834,127.0943],[37.4862,127.0985],[37.4875,127.1021]]},{"k":"l5","c":"#996CAC","pts":[[37.5216,126.9241],[37.5282,126.9346],[37.5373,126.9431],[37.5427,126.95],[37.5481,126.954],[37.556,126.958],[37.56,126.9628],[37.5652,126.966],[37.5687,126.9693],[37.5711,126.9728],[37.5716,126.9748],[37.5718,126.9813],[37.5725,126.9864],[37.5723,126.9933],[37.5703,126.9974],[37.5664,126.9982],[37.565,126.9992],[37.5646,127.0006],[37.5647,127.005],[37.5641,127.0077],[37.5612,127.0116],[37.5592,127.0158],[37.5552,127.0188],[37.5543,127.0215],[37.5547,127.024],[37.5582,127.0312],[37.5625,127.0383],[37.5675,127.0452],[37.5686,127.0477],[37.5687,127.0497],[37.5624,127.0587],[37.561,127.0678],[37.5589,127.075],[37.5538,127.088],[37.5502,127.0907],[37.549,127.0926],[37.5452,127.1041],[37.5446,127.108],[37.5419,127.1172],[37.5385,127.1239]]},{"k":"l6","c":"#CD7C2F","pts":[[37.5985,126.9156],[37.6012,126.9203],[37.6071,126.9235],[37.611,126.9297]]},{"k":"l6","c":"#CD7C2F","pts":[[37.6186,126.9204],[37.6151,126.9179],[37.6113,126.9173],[37.6078,126.9153],[37.6006,126.916],[37.5985,126.9156]]},{"k":"l6","c":"#CD7C2F","pts":[[37.5985,126.9156],[37.5867,126.9124],[37.5761,126.9008],[37.5734,126.8993],[37.5688,126.8993],[37.5674,126.8998],[37.555,126.911],[37.5493,126.9134],[37.548,126.9178],[37.5477,126.9229],[37.5474,126.935],[37.5485,126.9403],[37.5394,126.961],[37.5349,126.9758],[37.5349,126.9854],[37.5342,126.9894],[37.5347,126.9973],[37.5353,126.9987],[37.5378,127.0013],[37.5464,127.0027],[37.5474,127.0039],[37.5482,127.0073],[37.5514,127.008],[37.5534,127.0098],[37.564,127.016],[37.5805,127.0153],[37.5834,127.0164],[37.585,127.0185],[37.5862,127.0219],[37.5868,127.033],[37.5891,127.0354],[37.601,127.0409],[37.6033,127.0428],[37.6139,127.0626],[37.6157,127.0704],[37.6174,127.0749]]},{"k":"l7","c":"#747F00","pts":[[37.5959,127.0857],[37.586,127.0883],[37.5819,127.0886],[37.5743,127.0873],[37.5728,127.0862],[37.5691,127.086],[37.5464,127.0736],[37.5225,127.0624],[37.5216,127.0613],[37.5202,127.0573],[37.5171,127.0409],[37.5078,127.0104],[37.5048,127.0076],[37.5035,127.0045]]},{"k":"sb","c":"#F5A200","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.4885,127.0564],[37.4872,127.0584],[37.487,127.0611],[37.4888,127.0651],[37.4899,127.0703],[37.4923,127.0753],[37.4963,127.0889],[37.4943,127.095],[37.4904,127.098],[37.4879,127.1009]]},{"k":"shin","c":"#D4003B","pts":[[37.516,127.0196],[37.5126,127.0206],[37.4859,127.0333],[37.4795,127.0384],[37.4699,127.0384]]},{"k":"gyeong","c":"#77C4A3","pts":[[37.5892,127.0571],[37.586,127.0525],[37.5673,127.0381],[37.5653,127.0377],[37.5556,127.0396],[37.5533,127.0386],[37.5511,127.0355],[37.5478,127.0326],[37.5444,127.0245],[37.5397,127.0175],[37.5308,127.0116],[37.5285,127.0071],[37.5261,127.0038],[37.5226,127.0008],[37.5198,126.9935],[37.5195,126.9835],[37.5229,126.9717],[37.5221,126.965],[37.5228,126.9623],[37.5246,126.9609],[37.5268,126.9612],[37.5319,126.9683],[37.533,126.9691],[37.5349,126.969],[37.5368,126.9675],[37.5378,126.9657],[37.5403,126.9567],[37.5452,126.9465],[37.5473,126.9406],[37.5512,126.9367],[37.5583,126.9258],[37.5664,126.919],[37.572,126.9084],[37.5775,126.9005]]}],"stations":[{"n":"외대앞","lat":37.5962,"lng":127.0636,"ls":["l1"],"m":0},{"n":"회기","lat":37.5897,"lng":127.0578,"ls":["l1","gyeong"],"m":1},{"n":"청량리","lat":37.5802,"lng":127.0453,"ls":["l1","gyeong"],"m":1},{"n":"제기동","lat":37.5782,"lng":127.0347,"ls":["l1"],"m":0},{"n":"신설동","lat":37.576,"lng":127.0244,"ls":["l1"],"m":0},{"n":"동묘앞","lat":37.5732,"lng":127.0166,"ls":["l1","l6"],"m":0},{"n":"동대문","lat":37.5717,"lng":127.0107,"ls":["l1"],"m":0},{"n":"종로5가","lat":37.571,"lng":127.0019,"ls":["l1"],"m":0},{"n":"종로3가","lat":37.5704,"lng":126.9921,"ls":["l1","l3","l5"],"m":1},{"n":"종각","lat":37.5702,"lng":126.9832,"ls":["l1"],"m":1},{"n":"시청","lat":37.5654,"lng":126.9771,"ls":["l1","l2"],"m":1},{"n":"서울역","lat":37.5559,"lng":126.9723,"ls":["l1"],"m":1},{"n":"남영","lat":37.5406,"lng":126.9713,"ls":["l1"],"m":0},{"n":"용산","lat":37.5297,"lng":126.9644,"ls":["l1","gyeong"],"m":0},{"n":"을지로입구","lat":37.566,"lng":126.9822,"ls":["l2"],"m":1},{"n":"을지로3가","lat":37.5663,"lng":126.9911,"ls":["l2","l3"],"m":1},{"n":"을지로4가","lat":37.5666,"lng":126.9977,"ls":["l2","l5"],"m":1},{"n":"동대문역사문화공원","lat":37.5657,"lng":127.0089,"ls":["l2","l5"],"m":0},{"n":"신당","lat":37.5657,"lng":127.0194,"ls":["l2","l6"],"m":0},{"n":"상왕십리","lat":37.5643,"lng":127.0295,"ls":["l2"],"m":0},{"n":"왕십리","lat":37.5612,"lng":127.0373,"ls":["l2","l5","sb","gyeong"],"m":1},{"n":"한양대","lat":37.5556,"lng":127.0436,"ls":["l2"],"m":0},{"n":"뚝섬","lat":37.5472,"lng":127.0474,"ls":["l2"],"m":0},{"n":"성수","lat":37.5446,"lng":127.056,"ls":["l2"],"m":0},{"n":"건대입구","lat":37.5404,"lng":127.0693,"ls":["l2","l7"],"m":0},{"n":"구의","lat":37.5371,"lng":127.0862,"ls":["l2"],"m":0},{"n":"강변","lat":37.5351,"lng":127.0947,"ls":["l2"],"m":0},{"n":"잠실나루","lat":37.5207,"lng":127.1038,"ls":["l2"],"m":0},{"n":"잠실","lat":37.5133,"lng":127.1002,"ls":["l2"],"m":0},{"n":"잠실새내","lat":37.5116,"lng":127.0869,"ls":["l2"],"m":0},{"n":"종합운동장","lat":37.511,"lng":127.0737,"ls":["l2"],"m":0},{"n":"삼성","lat":37.5089,"lng":127.0632,"ls":["l2"],"m":0},{"n":"선릉","lat":37.5046,"lng":127.0493,"ls":["l2","sb"],"m":1},{"n":"역삼","lat":37.5006,"lng":127.0364,"ls":["l2"],"m":0},{"n":"강남","lat":37.498,"lng":127.0276,"ls":["l2","shin"],"m":1},{"n":"교대","lat":37.4939,"lng":127.0144,"ls":["l2","l3"],"m":1},{"n":"서초","lat":37.4919,"lng":127.0077,"ls":["l2"],"m":1},{"n":"방배","lat":37.4815,"lng":126.9977,"ls":["l2"],"m":0},{"n":"사당","lat":37.4766,"lng":126.9814,"ls":["l2"],"m":0},{"n":"낙성대","lat":37.4771,"lng":126.9634,"ls":["l2"],"m":0},{"n":"서울대입구","lat":37.4812,"lng":126.9527,"ls":["l2"],"m":0},{"n":"봉천","lat":37.4825,"lng":126.9416,"ls":["l2"],"m":0},{"n":"신림","lat":37.4842,"lng":126.9297,"ls":["l2"],"m":0},{"n":"신대방","lat":37.4876,"lng":126.9133,"ls":["l2"],"m":0},{"n":"구로디지털단지","lat":37.4852,"lng":126.9016,"ls":["l2"],"m":0},{"n":"대림","lat":37.4934,"lng":126.8949,"ls":["l2"],"m":0},{"n":"신도림","lat":37.5087,"lng":126.8911,"ls":["l2"],"m":0},{"n":"문래","lat":37.518,"lng":126.8948,"ls":["l2"],"m":0},{"n":"영등포구청","lat":37.5255,"lng":126.8966,"ls":["l2"],"m":0},{"n":"당산","lat":37.5349,"lng":126.9027,"ls":["l2"],"m":0},{"n":"합정","lat":37.5499,"lng":126.9145,"ls":["l2","l6"],"m":1},{"n":"홍대입구","lat":37.557,"lng":126.924,"ls":["l2","gyeong"],"m":0},{"n":"신촌","lat":37.5552,"lng":126.9369,"ls":["l2"],"m":0},{"n":"이대","lat":37.5568,"lng":126.9463,"ls":["l2"],"m":0},{"n":"아현","lat":37.5574,"lng":126.9561,"ls":["l2"],"m":0},{"n":"충정로","lat":37.5597,"lng":126.9643,"ls":["l2","l5"],"m":0},{"n":"구파발","lat":37.6366,"lng":126.9188,"ls":["l3"],"m":0},{"n":"연신내","lat":37.6191,"lng":126.9212,"ls":["l3","l6"],"m":1},{"n":"불광","lat":37.6101,"lng":126.9302,"ls":["l3","l6"],"m":1},{"n":"녹번","lat":37.6009,"lng":126.9358,"ls":["l3"],"m":1},{"n":"홍제","lat":37.5888,"lng":126.9441,"ls":["l3"],"m":0},{"n":"무악재","lat":37.5825,"lng":126.9503,"ls":["l3"],"m":0},{"n":"독립문","lat":37.5744,"lng":126.9579,"ls":["l3"],"m":0},{"n":"경복궁","lat":37.5759,"lng":126.9736,"ls":["l3"],"m":0},{"n":"안국","lat":37.5765,"lng":126.9855,"ls":["l3"],"m":0},{"n":"충무로","lat":37.561,"lng":126.9947,"ls":["l3"],"m":0},{"n":"동대입구","lat":37.5591,"lng":127.0056,"ls":["l3"],"m":0},{"n":"약수","lat":37.5543,"lng":127.011,"ls":["l3","l6"],"m":0},{"n":"금호","lat":37.5483,"lng":127.0158,"ls":["l3"],"m":0},{"n":"옥수","lat":37.5416,"lng":127.0174,"ls":["l3","gyeong"],"m":0},{"n":"압구정","lat":37.5263,"lng":127.0285,"ls":["l3"],"m":0},{"n":"신사","lat":37.5165,"lng":127.0204,"ls":["l3","shin"],"m":0},{"n":"잠원","lat":37.513,"lng":127.0116,"ls":["l3"],"m":0},{"n":"고속터미널","lat":37.5049,"lng":127.005,"ls":["l3","l7"],"m":1},{"n":"남부터미널","lat":37.4849,"lng":127.0163,"ls":["l3"],"m":1},{"n":"양재","lat":37.4846,"lng":127.034,"ls":["l3","shin"],"m":1},{"n":"매봉","lat":37.487,"lng":127.0469,"ls":["l3"],"m":1},{"n":"도곡","lat":37.4909,"lng":127.0553,"ls":["l3","sb"],"m":1},{"n":"대치","lat":37.4946,"lng":127.0634,"ls":["l3"],"m":0},{"n":"학여울","lat":37.4967,"lng":127.0716,"ls":["l3"],"m":0},{"n":"대청","lat":37.4936,"lng":127.0795,"ls":["l3"],"m":0},{"n":"일원","lat":37.4842,"lng":127.0842,"ls":["l3"],"m":0},{"n":"수서","lat":37.4875,"lng":127.1021,"ls":["l3","sb"],"m":1},{"n":"여의도","lat":37.5216,"lng":126.9241,"ls":["l5"],"m":0},{"n":"여의나루","lat":37.5271,"lng":126.933,"ls":["l5"],"m":0},{"n":"마포","lat":37.5395,"lng":126.9458,"ls":["l5"],"m":0},{"n":"공덕","lat":37.5446,"lng":126.9515,"ls":["l5","l6","gyeong"],"m":0},{"n":"애오개","lat":37.5536,"lng":126.9568,"ls":["l5"],"m":0},{"n":"서대문","lat":37.5659,"lng":126.9666,"ls":["l5"],"m":0},{"n":"광화문","lat":37.5717,"lng":126.9765,"ls":["l5"],"m":1},{"n":"청구","lat":37.5602,"lng":127.0139,"ls":["l5","l6"],"m":0},{"n":"신금호","lat":37.5544,"lng":127.0209,"ls":["l5"],"m":0},{"n":"행당","lat":37.5574,"lng":127.0297,"ls":["l5"],"m":0},{"n":"마장","lat":37.5661,"lng":127.043,"ls":["l5"],"m":0},{"n":"답십리","lat":37.5671,"lng":127.0524,"ls":["l5"],"m":1},{"n":"장한평","lat":37.5615,"lng":127.0647,"ls":["l5"],"m":1},{"n":"군자","lat":37.5572,"lng":127.0794,"ls":["l5","l7"],"m":1},{"n":"아차산","lat":37.552,"lng":127.0896,"ls":["l5"],"m":0},{"n":"광나루","lat":37.5453,"lng":127.1036,"ls":["l5"],"m":0},{"n":"천호","lat":37.5385,"lng":127.1239,"ls":["l5"],"m":0},{"n":"응암","lat":37.5985,"lng":126.9156,"ls":["l6"],"m":1},{"n":"역촌","lat":37.6061,"lng":126.9228,"ls":["l6"],"m":1},{"n":"구산","lat":37.6114,"lng":126.9173,"ls":["l6"],"m":0},{"n":"새절","lat":37.5911,"lng":126.9136,"ls":["l6"],"m":1},{"n":"증산","lat":37.584,"lng":126.9097,"ls":["l6"],"m":0},{"n":"디지털미디어시티","lat":37.5764,"lng":126.9012,"ls":["l6","gyeong"],"m":0},{"n":"월드컵경기장","lat":37.5697,"lng":126.8993,"ls":["l6"],"m":0},{"n":"마포구청","lat":37.5634,"lng":126.9035,"ls":["l6"],"m":0},{"n":"망원","lat":37.5561,"lng":126.9101,"ls":["l6"],"m":0},{"n":"상수","lat":37.5478,"lng":126.9223,"ls":["l6"],"m":0},{"n":"광흥창","lat":37.5475,"lng":126.932,"ls":["l6"],"m":0},{"n":"대흥","lat":37.5476,"lng":126.9425,"ls":["l6"],"m":0},{"n":"효창공원앞","lat":37.5393,"lng":126.9614,"ls":["l6","gyeong"],"m":0},{"n":"삼각지","lat":37.5356,"lng":126.974,"ls":["l6"],"m":0},{"n":"녹사평","lat":37.5346,"lng":126.9869,"ls":["l6"],"m":0},{"n":"이태원","lat":37.5345,"lng":126.9946,"ls":["l6"],"m":0},{"n":"한강진","lat":37.5398,"lng":127.0018,"ls":["l6"],"m":0},{"n":"버티고개","lat":37.5481,"lng":127.0071,"ls":["l6"],"m":0},{"n":"창신","lat":37.5794,"lng":127.0153,"ls":["l6"],"m":0},{"n":"보문","lat":37.5855,"lng":127.0199,"ls":["l6"],"m":0},{"n":"안암","lat":37.5863,"lng":127.0292,"ls":["l6"],"m":0},{"n":"고려대","lat":37.5904,"lng":127.0359,"ls":["l6"],"m":0},{"n":"월곡","lat":37.602,"lng":127.0416,"ls":["l6"],"m":0},{"n":"상월곡","lat":37.6066,"lng":127.0489,"ls":["l6"],"m":0},{"n":"돌곶이","lat":37.6105,"lng":127.0564,"ls":["l6"],"m":0},{"n":"석계","lat":37.6148,"lng":127.0663,"ls":["l6"],"m":0},{"n":"태릉입구","lat":37.6174,"lng":127.0749,"ls":["l6"],"m":0},{"n":"상봉","lat":37.5959,"lng":127.0857,"ls":["l7"],"m":0},{"n":"면목","lat":37.5888,"lng":127.0875,"ls":["l7"],"m":0},{"n":"사가정","lat":37.581,"lng":127.0885,"ls":["l7"],"m":0},{"n":"용마산","lat":37.5738,"lng":127.0869,"ls":["l7"],"m":0},{"n":"중곡","lat":37.5655,"lng":127.0841,"ls":["l7"],"m":0},{"n":"어린이대공원","lat":37.5479,"lng":127.0746,"ls":["l7"],"m":0},{"n":"자양","lat":37.5316,"lng":127.0667,"ls":["l7"],"m":0},{"n":"청담","lat":37.5195,"lng":127.0539,"ls":["l7"],"m":0},{"n":"강남구청","lat":37.5172,"lng":127.0413,"ls":["l7","sb"],"m":1},{"n":"학동","lat":37.5143,"lng":127.0316,"ls":["l7"],"m":0},{"n":"논현","lat":37.5111,"lng":127.0214,"ls":["l7","shin"],"m":0},{"n":"반포","lat":37.5082,"lng":127.0117,"ls":["l7"],"m":0},{"n":"서울숲","lat":37.5437,"lng":127.0447,"ls":["sb"],"m":0},{"n":"압구정로데오","lat":37.5274,"lng":127.0406,"ls":["sb"],"m":0},{"n":"선정릉","lat":37.5109,"lng":127.0436,"ls":["sb"],"m":0},{"n":"한티","lat":37.4962,"lng":127.0529,"ls":["sb"],"m":0},{"n":"구룡","lat":37.487,"lng":127.0593,"ls":["sb"],"m":0},{"n":"개포동","lat":37.4892,"lng":127.0665,"ls":["sb"],"m":0},{"n":"대모산입구","lat":37.4914,"lng":127.0728,"ls":["sb"],"m":0},{"n":"신논현","lat":37.5039,"lng":127.0248,"ls":["shin"],"m":0},{"n":"양재시민의숲","lat":37.4699,"lng":127.0384,"ls":["shin"],"m":1},{"n":"응봉","lat":37.55,"lng":127.0345,"ls":["gyeong"],"m":0},{"n":"한남","lat":37.5294,"lng":127.009,"ls":["gyeong"],"m":0},{"n":"서빙고","lat":37.5196,"lng":126.9884,"ls":["gyeong"],"m":0},{"n":"이촌","lat":37.5224,"lng":126.9736,"ls":["gyeong"],"m":0},{"n":"서강대","lat":37.5522,"lng":126.9354,"ls":["gyeong"],"m":0},{"n":"가좌","lat":37.5688,"lng":126.915,"ls":["gyeong"],"m":0}]}}</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('gz-data').textContent);
 const ITEMS = DATA.items;
 const WORK = DATA.workplaces;
+const SUBWAY = DATA.subway || { lines: [], stations: [] };
 const PIN = { dap: { down: true }, mig: { down: true }, dk: { dx: -14 }, seg: { dx: 10 } };
+const LINE_COLORS = {
+  l1: '#0052A4', l2: '#00A84D', l3: '#EF7C1C', l5: '#996CAC', l6: '#CD7C2F', l7: '#747F00',
+  sb: '#F5A200', shin: '#D4003B', gyeong: '#77C4A3'
+};
+const ROUTE_COLORS = {
+  ...LINE_COLORS, sb: '#E09200', bblue: '#2563EB', bgreen: '#16A34A', bred: '#DC2626', bteal: '#0D9488', walk: '#64748b'
+};
+
+const SVG_ICONS = {
+  train: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="10" rx="2"/><path d="M3 8h10M6 12l-1.5 2.5M10 12l1.5 2.5M6 10h.01M10 10h.01"/></svg>',
+  check: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 8.2l1.8 1.8 3.5-3.6"/></svg>',
+  warn: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L1.8 13.2h12.4z"/><path d="M8 6.4v3.4M8 11.4h.01"/></svg>'
+};
 
 let typeFilter = 'all';
-let incMode = 'gt80';
+let listSort = 'total';
 let selectedId = null;
+let hoveredId = null;
 let sheetState = 'normal';
 let lastRenderedId = null;
 let resizeTimer = null;
@@ -407,33 +592,46 @@ let mediaTab = 'photos';
 let mediaIdx = 0;
 let lbOpen = false;
 let routeFocus = 'both';
-const ROUTE_COLORS = {
-  l1: '#0052A4', l2: '#00A84D', l3: '#EF7C1C', l5: '#996CAC', l6: '#CD7C2F', l7: '#747F00',
-  sb: '#E09200', bblue: '#2563EB', bgreen: '#16A34A', bred: '#DC2626', bteal: '#0D9488', walk: '#64748b'
-};
+let tmOpen = false;
+let tmSort = { key: 'total', dir: 'desc' };
 
-function scoreItem(c, iMode) {
-  const sumPts = Math.max(2, Math.min(15, Math.round(15 - Math.max(0, c.sum - 62) * 0.24)));
+function scoreItem(c) {
+  const sumPts = Math.max(4, Math.min(24, Math.round(24 - Math.max(0, c.sum - 62) * 0.38)));
   const worst = Math.max(c.nam, c.dogok);
-  const balPts = worst <= 40 ? 10 : worst <= 45 ? 9 : worst <= 52 ? 7 : worst <= 60 ? 5 : worst <= 70 ? 2 : 1;
+  const balPts = worst <= 40 ? 16 : worst <= 45 ? 14 : worst <= 52 ? 11 : worst <= 60 ? 8 : worst <= 70 ? 3 : 1;
   const commute = sumPts + balPts;
-  const spaceCond = c.areaPts + c.condPts;
-  const p = c.type === 's2' ? c.pricing[iMode] : c.pricing.max;
-  const med = p.realMed;
-  const cost = med <= 45 ? 20 : med <= 55 ? 18 : med <= 65 ? 16 : med <= 75 ? 14 : med <= 85 ? 11 : med <= 95 ? 9 : med <= 105 ? 7 : 4;
-  const safety = (c.type === 's2' || iMode === 'le80') ? 10 : 2;
-  return { commute, spaceCond, cost, odds: c.oddsPts, safety, total: commute + spaceCond + cost + c.oddsPts + safety, p };
+  const areaScaled = c.areaPts >= 15 ? 18 : c.areaPts >= 14 ? 16 : 7;
+  const condScaled = Math.min(12, Math.round(c.condPts * 1.2));
+  const spaceCond = areaScaled + condScaled;
+  const p = c.type === 's2' ? c.pricing.gt80 : c.pricing.max;
+  const allMin = p.realMin + c.mgmt;
+  const allMax = p.realMax + c.mgmt;
+  const allMed = p.realMed + c.mgmt;
+  const cost = allMed <= 55 ? 30 : allMed <= 65 ? 27 : allMed <= 75 ? 23 : allMed <= 85 ? 19 : allMed <= 95 ? 15 : allMed <= 105 ? 12 : allMed <= 115 ? 9 : allMed <= 125 ? 6 : 3;
+  return { commute, spaceCond, cost, total: commute + spaceCond + cost, p, allMin, allMax, allMed };
 }
 
 function realTxt(p) {
   return p.realMin === p.realMax ? `${p.realMin}만` : `${p.realMin}~${p.realMax}만`;
 }
 
+function allTxt(sc) {
+  return sc.allMin === sc.allMax ? `${sc.allMin}만` : `${sc.allMin}~${sc.allMax}만`;
+}
+
 function getVisible() {
   return ITEMS
     .filter(c => typeFilter === 'all' || c.type === typeFilter)
-    .map(c => ({ ...c, sc: scoreItem(c, incMode), scLe80: scoreItem(c, 'le80') }))
+    .map(c => ({ ...c, sc: scoreItem(c) }))
     .sort((a, b) => (b.sc.total - a.sc.total) || (b.count - a.count));
+}
+
+function getSortedList(baseList) {
+  const arr = baseList.slice();
+  if (listSort === 'cost') return arr.sort((a, b) => (a.sc.allMed - b.sc.allMed) || (b.sc.total - a.sc.total));
+  if (listSort === 'supply') return arr.sort((a, b) => (b.count - a.count) || (b.sc.total - a.sc.total));
+  if (listSort === 'commute') return arr.sort((a, b) => (b.sc.commute - a.sc.commute) || (a.sum - b.sum));
+  return arr;
 }
 
 function getRankInfo(list, item) {
@@ -484,36 +682,122 @@ function getFitTargets(list) {
   ]);
 }
 
-// Safe Leaflet setup (panel works even if Leaflet CDN fails)
+// Safe Leaflet setup (panel & table work even if Leaflet CDN fails)
 let map = null;
+let subwayLineLayer = null;
+let subwayStnLayer = null;
 let markerLayer = null;
 let lineLayer = null;
 try {
   if (typeof L !== 'undefined') {
     map = L.map('map', { zoomControl: false, zoomSnap: 0.25 }).setView([37.542, 127.005], 11);
+    map.createPane('subwayPane').style.zIndex = '350';
     if (window.matchMedia('(min-width:769px)').matches) {
       L.control.zoom({ position: 'bottomright' }).addTo(map);
     }
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© OpenStreetMap'
     }).addTo(map);
-    markerLayer = L.layerGroup().addTo(map);
+    subwayLineLayer = L.layerGroup().addTo(map);
+    subwayStnLayer = L.layerGroup().addTo(map);
     lineLayer = L.layerGroup().addTo(map);
+    markerLayer = L.layerGroup().addTo(map);
     for (const w of [WORK.euljiro, WORK.dogok]) {
       L.marker([w.lat, w.lng], {
         interactive: false,
         zIndexOffset: 300,
         icon: L.divIcon({
           className: 'gz-pin-wrap',
-          html: `<div class="wp-pin">🏢 ${w.label}</div>`,
+          html: `<div class="wp-pin"><i class="wp-dot"></i>${w.label}</div>`,
           iconSize: [72, 26],
           iconAnchor: [36, 13]
         })
       }).addTo(map);
     }
+    map.on('zoomend moveend', () => renderSubwayStations(getVisible()));
   }
 } catch (e) {
   map = null;
+}
+
+function renderSubwayLines() {
+  if (!map || !subwayLineLayer) return;
+  subwayLineLayer.clearLayers();
+  const isSelMode = Boolean(selectedId);
+  for (const ln of SUBWAY.lines) {
+    L.polyline(ln.pts, {
+      pane: 'subwayPane', color: '#ffffff', weight: 6.5, opacity: isSelMode ? 0.22 : 0.62,
+      lineCap: 'round', lineJoin: 'round', interactive: false
+    }).addTo(subwayLineLayer);
+    L.polyline(ln.pts, {
+      pane: 'subwayPane', color: ln.c, weight: 3.8, opacity: isSelMode ? 0.25 : 0.80,
+      lineCap: 'round', lineJoin: 'round', interactive: false
+    }).addTo(subwayLineLayer);
+  }
+  for (const stn of SUBWAY.stations) {
+    const hub = stn.ls.length > 1;
+    const col = LINE_COLORS[stn.ls[0]] || '#475569';
+    L.circleMarker([stn.lat, stn.lng], {
+      pane: 'subwayPane', radius: hub ? 4 : 3, color: hub ? '#1e293b' : col,
+      weight: hub ? 1.8 : 1.5, fillColor: '#ffffff', fillOpacity: isSelMode ? 0.35 : 0.96,
+      opacity: isSelMode ? 0.35 : 0.9, interactive: false
+    }).addTo(subwayLineLayer);
+  }
+}
+
+function renderSubwayStations(list) {
+  if (!map || !subwayStnLayer) return;
+  subwayStnLayer.clearLayers();
+  if (selectedId) return; // keep selected complex commute route & transfer labels uncluttered
+
+  const z = map.getZoom();
+  const sz = map.getSize();
+  const bar = document.getElementById('map-bar');
+  const barBottom = bar ? (bar.offsetHeight + 10) : 48;
+  const visibleItems = list || getVisible();
+
+  const itemBoxes = visibleItems.map(c => {
+    const p = map.latLngToContainerPoint([c.lat, c.lng]);
+    const pin = PIN[c.id] || {};
+    const cx = p.x + (pin.dx || 0);
+    const cy = p.y + (pin.down ? 22 : -22);
+    return { l: cx - 54, r: cx + 54, t: cy - 26, b: cy + 26 };
+  });
+  const wpBoxes = [WORK.euljiro, WORK.dogok].map(w => {
+    const p = map.latLngToContainerPoint([w.lat, w.lng]);
+    return { l: p.x - 42, r: p.x + 42, t: p.y - 17, b: p.y + 17 };
+  });
+  const overlapsBox = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+
+  // Major stations prioritized first; zoom >= 12.2 shows additional local stations cleanly
+  const ordered = SUBWAY.stations
+    .filter(s => s.m || z >= 12.2)
+    .slice()
+    .sort((a, b) => (b.m - a.m) || (b.ls.length - a.ls.length));
+
+  const placed = [];
+  for (const s of ordered) {
+    const pt = map.latLngToContainerPoint([s.lat, s.lng]);
+    const halfW = Math.round((s.n.length * 10 + Math.min(3, s.ls.length) * 6.5 + 16) / 2);
+    // .sub-lbl uses translate(-50%, 6px), placing its visual box around [pt.y + 6, pt.y + 24]
+    const box = { l: pt.x - halfW - 3, r: pt.x + halfW + 3, t: pt.y + 4, b: pt.y + 26 };
+    if (box.l < 8 || box.r > sz.x - 8 || box.t < barBottom + 4 || box.b > sz.y - 8) continue;
+    if (box.r > sz.x - 52 && box.b > sz.y - 80) continue;
+    if (itemBoxes.some(b => overlapsBox(box, b))) continue;
+    if (wpBoxes.some(b => overlapsBox(box, b))) continue;
+    if (placed.some(b => overlapsBox(box, b))) continue;
+
+    placed.push(box);
+    const dotsHtml = s.ls.slice(0, 3).map(lk => `<i style="background:${LINE_COLORS[lk] || '#475569'}"></i>`).join('');
+    L.marker([s.lat, s.lng], {
+      interactive: false, zIndexOffset: 100,
+      icon: L.divIcon({
+        className: 'gz-pin-wrap',
+        html: `<div class="sub-lbl"><span class="sub-dots">${dotsHtml}</span>${s.n}</div>`,
+        iconSize: [70, 18], iconAnchor: [35, 9]
+      })
+    }).addTo(subwayStnLayer);
+  }
 }
 
 function fitAll(list) {
@@ -521,45 +805,50 @@ function fitAll(list) {
   map.invalidateSize({ pan: false });
   const pts = getFitTargets(list);
   map.fitBounds(pts, { ...safeFitOpts(pts), animate: false });
+  renderSubwayStations(list);
 }
 
 function refit(animate) {
   if (!map) return;
   map.invalidateSize({ pan: false });
-  const pts = getFitTargets(getVisible());
+  const list = getVisible();
+  const pts = getFitTargets(list);
   const opts = safeFitOpts(pts);
   if (animate) map.flyToBounds(pts, { ...opts, duration: 0.45 });
   else map.fitBounds(pts, { ...opts, animate: false });
+  renderSubwayStations(list);
 }
 
 function renderMap(list) {
   if (!map || !markerLayer || !lineLayer) return;
   markerLayer.clearLayers();
   lineLayer.clearLayers();
+  renderSubwayLines();
 
   for (const c of list) {
     const isSel = c.id === selectedId;
+    const isHov = c.id === hoveredId;
     const pin = PIN[c.id] || {};
     const html = `
-      <div class="gz-mk ${c.type} ${pin.down ? 'down' : ''} ${isSel ? 'sel' : ''}" style="transform:translateX(${pin.dx || 0}px)">
+      <div class="gz-mk ${c.type} ${pin.down ? 'down' : ''} ${isSel ? 'sel' : ''} ${isHov ? 'hov' : ''}" style="transform:translateX(${pin.dx || 0}px)">
         <div class="gz-pin ${c.type} ${isSel ? 'sel' : ''}">
-          <span class="gz-pin-top">${c.sc.p.realMed}만</span>
-          <span class="gz-pin-bot">${c.py.pinPy}</span>
+          <span class="gz-pin-top">${c.sc.allMed}만</span>
+          <span class="gz-pin-bot">${c.py.pinPy} · ${c.count}호</span>
         </div>
         <div class="gz-tail"></div>
       </div>`;
     const m = L.marker([c.lat, c.lng], {
-      zIndexOffset: isSel ? 1000 : 500,
+      zIndexOffset: isSel ? 1000 : (isHov ? 960 : 500),
       opacity: (selectedId && !isSel) ? 0.35 : 1,
       icon: L.divIcon({
         className: 'gz-pin-wrap',
         html,
-        iconSize: [86, 46],
-        iconAnchor: [43, pin.down ? 0 : 46]
+        iconSize: [96, 44],
+        iconAnchor: [48, pin.down ? 0 : 44]
       })
     }).addTo(markerLayer);
     m.on('click', () => selectComplex(c.id));
-    m.on('mouseover', () => m.setZIndexOffset(950));
+    m.on('mouseover', () => m.setZIndexOffset(960));
     m.on('mouseout', () => m.setZIndexOffset(isSel ? 1000 : 500));
   }
 
@@ -569,7 +858,6 @@ function renderMap(list) {
       euljiro: { min: sel.nam, name: '을지로' },
       dogok: { min: sel.dogok, name: '도곡' }
     };
-    // Draw dimmed route first, then vivid route(s) on top
     const drawOrder = routeFocus === 'both' ? ['euljiro', 'dogok'] : [routeFocus === 'euljiro' ? 'dogok' : 'euljiro', routeFocus];
 
     for (const destKey of drawOrder) {
@@ -593,17 +881,16 @@ function renderMap(list) {
         const col = ROUTE_COLORS[st.c] || '#2563eb';
         if (!isDim) {
           L.polyline(st.pts, {
-            color: '#ffffff', weight: 7.5, opacity: 0.88, lineCap: 'round', lineJoin: 'round', interactive: false
+            color: '#ffffff', weight: 7.5, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false
           }).addTo(lineLayer);
         }
         L.polyline(st.pts, {
-          color: col, weight: isDim ? 3 : (routeFocus === destKey ? 5 : 4.5), opacity: isDim ? 0.16 : 0.95,
+          color: col, weight: isDim ? 3 : (routeFocus === destKey ? 5 : 4.5), opacity: isDim ? 0.16 : 0.96,
           lineCap: 'round', lineJoin: 'round', interactive: false
         }).addTo(lineLayer);
 
         if (!isDim) {
-          const endPts = [st.pts[0], st.pts[st.pts.length - 1]];
-          for (const ep of endPts) {
+          for (const ep of [st.pts[0], st.pts[st.pts.length - 1]]) {
             L.circleMarker(ep, {
               radius: 4.5, color: col, weight: 2.5, fillColor: '#ffffff', fillOpacity: 1, interactive: false
             }).addTo(lineLayer);
@@ -645,6 +932,7 @@ function renderMap(list) {
       }
     }
   }
+  renderSubwayStations(list);
 }
 
 function setRouteFocus(dest) {
@@ -661,7 +949,7 @@ function getActiveMedia(sel) {
   return { list, idx, cur: list[idx] || null };
 }
 
-function renderRouteBlock(destKey, destLabel, rt) {
+function renderRouteBlock(destKey, destLabel, rt, naverDirUrl) {
   const stepsHtml = rt.legs.map((lg, idx) => {
     const arrow = idx > 0 ? '<span class="rb-arrow">→</span>' : '';
     const badge = lg.b ? `<span class="rb-badge rc-${lg.c}">${lg.b}</span>` : '';
@@ -669,11 +957,16 @@ function renderRouteBlock(destKey, destLabel, rt) {
   }).join('');
   const isOn = routeFocus === destKey;
   return `
-    <button type="button" class="rb-item ${isOn ? 'on' : ''}" data-rf-row="${destKey}">
-      <div class="rb-head"><span>${destLabel}</span><span class="rb-time">${rt.time}</span><span class="rb-xfer">${rt.xfer}</span></div>
+    <div class="rb-item ${isOn ? 'on' : ''}" role="button" tabindex="0" data-rf-row="${destKey}">
+      <div class="rb-head">
+        <span>${destLabel}</span>
+        <span class="rb-time">${rt.time}</span>
+        <span class="rb-xfer">${rt.xfer}</span>
+        <a class="rb-naver" href="${naverDirUrl}" target="_blank" rel="noopener" aria-label="${destLabel} 네이버 지도 길찾기">길찾기 ↗</a>
+      </div>
       <div class="rb-steps">${stepsHtml}</div>
       <div class="rb-alt">대안: ${rt.alt}</div>
-    </button>`;
+    </div>`;
 }
 
 function renderMediaBoxHtml(sel) {
@@ -698,7 +991,7 @@ function renderMediaBoxHtml(sel) {
         ${navBtns}
         <span class="m-cnt" id="m-cnt">${idx + 1} / ${list.length}</span>
         <img id="m-img" src="${cur ? cur.src : ''}" alt="${cur ? cur.cap : sel.name}" />
-        <span class="m-cap" id="m-cap">${cur ? cur.cap : ''}</span>
+        <div class="m-scrim" id="m-cap">${cur ? cur.cap : ''}</div>
       </div>
       ${thumbs}
     </div>`;
@@ -744,36 +1037,68 @@ function renderPanel(list) {
   if (!sel) {
     lastRenderedId = null;
     closeLightbox();
-    body.innerHTML = `<div class="list-wrap">${list.map(c => {
-      const rk = getRankInfo(list, c);
-      const ratio = (c.apps / c.quota).toFixed(1);
-      return `
-        <button type="button" class="lrow" data-id="${c.id}">
-          <div class="lrow-top">
-            <div class="lrow-left">
-              <span class="rk ${rk.isTop ? 'top' : ''}">${rk.label}</span>
-              <span class="lrow-name">${c.name}</span>
-              <span class="tbadge t-${c.type}">${c.typeShort}</span>
+    const sorted = getSortedList(list);
+    const sortBtns = [
+      ['total', '추천순'],
+      ['cost', '저렴한순'],
+      ['supply', '공급많은순'],
+      ['commute', '출퇴근순']
+    ].map(([k, lbl]) => `<button type="button" class="spill ${listSort === k ? 'on' : ''}" data-ls="${k}">${lbl}</button>`).join('');
+
+    body.innerHTML = `
+      <div class="sort-bar">${sortBtns}</div>
+      <div class="list-wrap">${sorted.map(c => {
+        const rk = getRankInfo(list, c);
+        const thumb = c.media.photos[0] ? c.media.photos[0].src : '';
+        return `
+          <button type="button" class="lrow" data-id="${c.id}">
+            <div class="lrow-th"><img src="${thumb}" alt="" loading="lazy" /></div>
+            <div class="lrow-main">
+              <div class="lrow-top">
+                <span class="rk ${rk.isTop ? 'top' : ''}">${rk.label}</span>
+                <span class="lrow-name">${c.name}</span>
+                <span class="tbadge t-${c.type}">${c.typeShort}</span>
+              </div>
+              <div class="lrow-price">총 ${allTxt(c.sc)} <span>· ${c.py.pinPy} · 공급 ${c.count}호</span></div>
+              <div class="lrow-meta">을지로 ${c.nam}분 · 도곡 ${c.dogok}분</div>
             </div>
             <span class="lrow-score">${c.sc.total}점</span>
-          </div>
-          <div class="lrow-meta">${c.py.pinPy} · 월 ${realTxt(c.sc.p)} · ${ratio}:1</div>
-        </button>
-      `;
-    }).join('')}</div>`;
+          </button>
+        `;
+      }).join('')}</div>`;
+
+    body.querySelectorAll('.spill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        listSort = btn.dataset.ls;
+        renderPanel(getVisible());
+      });
+    });
     body.querySelectorAll('.lrow').forEach(el => {
       el.addEventListener('click', () => selectComplex(el.dataset.id));
+      el.addEventListener('mouseenter', () => { hoveredId = el.dataset.id; renderMap(getVisible()); });
+      el.addEventListener('mouseleave', () => { if (hoveredId === el.dataset.id) { hoveredId = null; renderMap(getVisible()); } });
     });
     return;
   }
 
   lastRenderedId = sel.id;
   const rk = getRankInfo(list, sel);
-  const ratio = (sel.apps / sel.quota).toFixed(1);
-  const s1Alt = (sel.type === 's1' && incMode === 'gt80') ? `<div class="det-alt">소득 80%↓ 시 ${sel.scLe80.total}점</div>` : '';
+  const s1Note = sel.type === 's1' ? '<div class="det-alt" style="color:var(--s1)">신혼Ⅰ 80%↓ 기준 확인</div>' : '';
   const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(sel.addr);
-  const unitsList = sel.units[incMode] || sel.units.gt80;
+  const unitsList = sel.units.gt80 || sel.units;
   const allPdfs = [].concat(sel.media.pdfs.photos || [], sel.media.pdfs.plans || []);
+  const vCol = sel.type === 's2' ? 'var(--s2)' : 'var(--s1)';
+
+  const scoreBars = [
+    ['출퇴근', sel.sc.commute, 40],
+    ['집 상태', sel.sc.spaceCond, 30],
+    ['총비용', sel.sc.cost, 30]
+  ].map(([lbl, val, max]) => `
+    <div class="sb-row">
+      <span class="sb-lbl">${lbl}</span>
+      <div class="sb-track"><div class="sb-fill" style="width:${Math.round(val / max * 100)}%"></div></div>
+      <span class="sb-val">${val}/${max}</span>
+    </div>`).join('');
 
   body.innerHTML = `
     <div class="det">
@@ -789,46 +1114,47 @@ function renderPanel(list) {
           <h2 class="det-name">${sel.name}</h2>
           <div class="det-sub">${sel.sub}</div>
         </div>
-        <div class="det-score"><b>${sel.sc.total}</b>점${s1Alt}</div>
+        <div class="det-score"><b>${sel.sc.total}</b>점${s1Note}</div>
       </div>
 
       <div id="media-slot">${renderMediaBoxHtml(sel)}</div>
 
-      <div class="verdict">${sel.verdict}</div>
+      <div class="verdict"><i class="v-dot" style="background:${vCol}"></i><span>${sel.verdict}</span></div>
 
       <div class="g2">
         <div class="st"><div class="st-l">전용 평수</div><div class="st-v">${sel.py.exclStr}</div><div class="st-s">${sel.rooms}</div></div>
-        <div class="st"><div class="st-l">월 부담</div><div class="st-v">${realTxt(sel.sc.p)}</div><div class="st-s">${sel.costSub}</div></div>
+        <div class="st"><div class="st-l">총 월부담</div><div class="st-v">${allTxt(sel.sc)}</div><div class="st-s">${sel.mgmtNote}</div></div>
         <div class="st"><div class="st-l">출퇴근</div><div class="st-v">을지로 ${sel.nam} · 도곡 ${sel.dogok}분</div><div class="st-s">대중교통 편도</div></div>
-        <div class="st"><div class="st-l">경쟁률</div><div class="st-v">${ratio}:1</div><div class="st-s">${sel.quota}명 모집 · ${sel.apps}명 신청</div></div>
+        <div class="st"><div class="st-l">공급호수</div><div class="st-v">${sel.count}호</div><div class="st-s">예비 ${sel.quota}명 모집</div></div>
       </div>
 
       <div class="route-box">
         <div class="rb-top">
-          <div class="rb-title">🚇 가는 길</div>
+          <div class="rb-title">${SVG_ICONS.train} 가는 길</div>
           <div class="rf-group">
             <button type="button" class="rf-btn ${routeFocus === 'both' ? 'on' : ''}" data-rf="both">둘 다</button>
             <button type="button" class="rf-btn ${routeFocus === 'euljiro' ? 'on' : ''}" data-rf="euljiro">을지로</button>
             <button type="button" class="rf-btn ${routeFocus === 'dogok' ? 'on' : ''}" data-rf="dogok">도곡</button>
           </div>
         </div>
-        ${renderRouteBlock('euljiro', '을지로', sel.transit.euljiro)}
-        ${renderRouteBlock('dogok', '도곡', sel.transit.dogok)}
+        ${renderRouteBlock('euljiro', '을지로', sel.transit.euljiro, sel.naverDirs.euljiro)}
+        ${renderRouteBlock('dogok', '도곡', sel.transit.dogok, sel.naverDirs.dogok)}
       </div>
 
       <div class="g2">
-        <div class="pc pc-good"><b>👍 좋아요</b><ul>${sel.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
-        <div class="pc pc-warn"><b>⚠️ 아쉬워요</b><ul>${sel.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="pc pc-good"><div class="pc-h">${SVG_ICONS.check} 좋아요</div><ul>${sel.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="pc pc-warn"><div class="pc-h">${SVG_ICONS.warn} 아쉬워요</div><ul>${sel.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
       </div>
 
       <details class="more" ${keepOpen ? 'open' : ''}>
         <summary>더보기</summary>
         <div class="more-body">
-          <div><b>공급 면적 · 호수:</b> 공급 ${sel.py.suppStr} · ${sel.count}호</div>
+          <div class="sb-list">${scoreBars}</div>
+          <div><b>월 부담 내역:</b> 실질(월세+대출이자) ${realTxt(sel.sc.p)} + 관리비 약 ${sel.mgmt}만${sel.mgmtEst ? '(추정)' : ''}</div>
           <div><b>보증금 / 월세:</b> ${sel.sc.p.dep} / 월 ${sel.sc.p.rent}</div>
-          <div><b>월 부담 산식:</b> 월세 + 보증금 80% 대출(연 3.3%) · 관리비 별도</div>
+          <div><b>공급 면적 · 호수:</b> 공급 ${sel.py.suppStr} · ${sel.count}호</div>
           <div><b>호실:</b><ul>${unitsList.map(u => `<li>${u}</li>`).join('')}</ul></div>
-          <div><b>점수:</b> 출퇴근 ${sel.sc.commute} · 집 ${sel.sc.spaceCond} · 비용 ${sel.sc.cost} · 경쟁 ${sel.sc.odds} · 소득 ${sel.sc.safety}</div>
+          <div><b>산식:</b> 월세 + 보증금 80% 대출(연 3.3%) + 관리비(추정 포함)</div>
           <div><b>공식 LH 자료:</b> <span class="pdf-links">${allPdfs.map(p => `<a href="${p.url}" target="_blank" rel="noopener">${p.label} ↗</a>`).join(' · ')}</span></div>
         </div>
       </details>
@@ -839,13 +1165,24 @@ function renderPanel(list) {
   body.querySelectorAll('.rf-btn').forEach(btn => {
     btn.addEventListener('click', () => setRouteFocus(btn.dataset.rf));
   });
-  body.querySelectorAll('.rb-item').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const d = btn.dataset.rfRow;
+  body.querySelectorAll('.rb-naver').forEach(a => {
+    a.addEventListener('click', (e) => e.stopPropagation());
+  });
+  body.querySelectorAll('.rb-item').forEach(row => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const d = row.dataset.rfRow;
       setRouteFocus(routeFocus === d ? 'both' : d);
     });
+    row.addEventListener('keydown', (e) => {
+      if (e.target.closest('a')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const d = row.dataset.rfRow;
+        setRouteFocus(routeFocus === d ? 'both' : d);
+      }
+    });
   });
-
   document.getElementById('back-list').addEventListener('click', () => {
     selectedId = null;
     routeFocus = 'both';
@@ -868,14 +1205,8 @@ function attachMediaHandlers(sel) {
   });
   const mPrev = slot.querySelector('#m-prev');
   const mNext = slot.querySelector('#m-next');
-  if (mPrev) mPrev.addEventListener('click', (e) => {
-    e.stopPropagation();
-    stepMedia(sel, -1);
-  });
-  if (mNext) mNext.addEventListener('click', (e) => {
-    e.stopPropagation();
-    stepMedia(sel, 1);
-  });
+  if (mPrev) mPrev.addEventListener('click', (e) => { e.stopPropagation(); stepMedia(sel, -1); });
+  if (mNext) mNext.addEventListener('click', (e) => { e.stopPropagation(); stepMedia(sel, 1); });
   slot.querySelectorAll('.m-th').forEach(btn => {
     btn.addEventListener('click', () => {
       mediaIdx = Number(btn.dataset.mi) || 0;
@@ -901,6 +1232,96 @@ function stepMedia(sel, delta) {
   syncLightbox(sel);
 }
 
+// Sortable Table Modal
+function renderTableModal() {
+  const tm = document.getElementById('table-modal');
+  if (!tmOpen) {
+    tm.classList.remove('open');
+    return;
+  }
+  tm.querySelectorAll('[data-tm-tf]').forEach(b => b.classList.toggle('on', b.dataset.tmTf === typeFilter));
+
+  const list = getVisible();
+  const cols = [
+    ['name', '단지', 'asc'],
+    ['total', '총점', 'desc'],
+    ['cost', '총 월부담', 'asc'],
+    ['supply', '공급호수', 'desc'],
+    ['area', '전용 평수', 'desc'],
+    ['nam', '을지로', 'asc'],
+    ['dogok', '도곡', 'asc']
+  ];
+  const valOf = (c, k) => {
+    if (k === 'name') return c.name;
+    if (k === 'total') return c.sc.total;
+    if (k === 'cost') return c.sc.allMed;
+    if (k === 'supply') return c.count;
+    if (k === 'area') return c.py.exclMin;
+    if (k === 'nam') return c.nam;
+    if (k === 'dogok') return c.dogok;
+    return c.sc.total;
+  };
+  const sorted = list.slice().sort((a, b) => {
+    const va = valOf(a, tmSort.key), vb = valOf(b, tmSort.key);
+    let cmp = (typeof va === 'string') ? va.localeCompare(vb, 'ko') : (va - vb);
+    if (tmSort.dir === 'desc') cmp = -cmp;
+    return cmp || (b.sc.total - a.sc.total);
+  });
+
+  const thHtml = cols.map(([k, lbl]) => {
+    const on = tmSort.key === k;
+    const arrow = on ? (tmSort.dir === 'desc' ? ' ▼' : ' ▲') : '';
+    return `<th class="${k === 'name' ? 'sticky-col' : ''}"><button type="button" class="th-btn ${on ? 'on' : ''}" data-sk="${k}">${lbl}${arrow}</button></th>`;
+  }).join('') + '<th><span class="th-stat">점수 내역 (출·집·비)</span></th>';
+
+  const rowsHtml = sorted.map(c => {
+    const rk = getRankInfo(list, c);
+    return `
+      <tr data-tr-id="${c.id}">
+        <td class="sticky-col">
+          <span class="tc-main">${c.name}</span>
+          <span class="tc-sub"><span class="tbadge t-${c.type}">${c.typeShort}</span> · ${rk.label}</span>
+        </td>
+        <td><b>${c.sc.total}점</b></td>
+        <td>
+          <span class="tc-main">${allTxt(c.sc)}</span>
+          <span class="tc-sub">실질 ${realTxt(c.sc.p)} + 관${c.mgmt}${c.mgmtEst ? '(추정)' : ''}</span>
+        </td>
+        <td>
+          <span class="tc-main">${c.count}호</span>
+          <span class="tc-sub">예비 ${c.quota}명</span>
+        </td>
+        <td>
+          <span class="tc-main">${c.py.exclStr}</span>
+          <span class="tc-sub">${c.rooms}</span>
+        </td>
+        <td><b>${c.nam}분</b></td>
+        <td><b>${c.dogok}분</b></td>
+        <td>출${c.sc.commute}·집${c.sc.spaceCond}·비${c.sc.cost}</td>
+      </tr>`;
+  }).join('');
+
+  const wrap = document.getElementById('tm-wrap');
+  wrap.innerHTML = `<table class="cmp-tbl"><thead><tr>${thHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  wrap.querySelectorAll('.th-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.sk;
+      const defDir = (cols.find(x => x[0] === k) || [k, '', 'desc'])[2];
+      if (tmSort.key === k) tmSort.dir = (tmSort.dir === 'desc' ? 'asc' : 'desc');
+      else tmSort = { key: k, dir: defDir };
+      renderTableModal();
+    });
+  });
+  wrap.querySelectorAll('tbody tr').forEach(tr => {
+    tr.addEventListener('click', () => {
+      tmOpen = false;
+      renderTableModal();
+      selectComplex(tr.dataset.trId);
+    });
+  });
+  tm.classList.add('open');
+}
+
 function selectComplex(id) {
   if (selectedId !== id) {
     mediaTab = 'photos';
@@ -909,6 +1330,7 @@ function selectComplex(id) {
     routeFocus = 'both';
   }
   selectedId = id;
+  hoveredId = null;
   const list = getVisible();
   update(false);
   const sel = list.find(x => x.id === id);
@@ -920,6 +1342,35 @@ function selectComplex(id) {
   document.getElementById('drawer').scrollTop = 0;
 }
 
+function syncTypeFilter(tf) {
+  typeFilter = tf;
+  document.querySelectorAll('#map-bar [data-tf]').forEach(b => b.classList.toggle('on', b.dataset.tf === tf));
+  if (selectedId && typeFilter !== 'all') {
+    const hit = ITEMS.find(x => x.id === selectedId);
+    if (hit && hit.type !== typeFilter) { selectedId = null; routeFocus = 'both'; }
+  } else if (typeFilter === 'all') {
+    selectedId = null;
+    routeFocus = 'both';
+  }
+  update(true);
+  if (tmOpen) renderTableModal();
+}
+
+function toggleMobileSheet() {
+  const sh = document.getElementById('shell');
+  const btn = document.getElementById('sheet-toggle');
+  if (sheetState === 'normal') {
+    sheetState = 'exp-map';
+    sh.className = 'shell exp-map';
+    btn.textContent = '목록 ↑';
+  } else {
+    sheetState = 'normal';
+    sh.className = 'shell';
+    btn.textContent = '지도 ↑';
+  }
+  requestAnimationFrame(() => refit(false));
+}
+
 function update(resetZoom) {
   const list = getVisible();
   renderPanel(list);
@@ -928,40 +1379,18 @@ function update(resetZoom) {
 }
 
 document.querySelectorAll('#map-bar [data-tf]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#map-bar [data-tf]').forEach(b => b.classList.remove('on'));
-    btn.classList.add('on');
-    typeFilter = btn.dataset.tf;
-    if (selectedId && typeFilter !== 'all') {
-      const hit = ITEMS.find(x => x.id === selectedId);
-      if (hit && hit.type !== typeFilter) { selectedId = null; routeFocus = 'both'; }
-    } else if (typeFilter === 'all') {
-      selectedId = null;
-      routeFocus = 'both';
-    }
-    update(true);
-  });
+  btn.addEventListener('click', () => syncTypeFilter(btn.dataset.tf));
 });
+document.getElementById('sheet-toggle').addEventListener('click', toggleMobileSheet);
+document.getElementById('sheet-grab').addEventListener('click', toggleMobileSheet);
 
-document.getElementById('inc-pill').addEventListener('click', (e) => {
-  incMode = incMode === 'gt80' ? 'le80' : 'gt80';
-  e.target.textContent = incMode === 'gt80' ? '소득 80%↑' : '소득 80%↓';
-  e.target.classList.toggle('on', incMode === 'le80');
-  update(false);
+document.getElementById('table-btn').addEventListener('click', () => { tmOpen = true; renderTableModal(); });
+document.getElementById('tm-close').addEventListener('click', () => { tmOpen = false; renderTableModal(); });
+document.getElementById('table-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'table-modal') { tmOpen = false; renderTableModal(); }
 });
-
-document.getElementById('sheet-toggle').addEventListener('click', (e) => {
-  const sh = document.getElementById('shell');
-  if (sheetState === 'normal') {
-    sheetState = 'exp-map';
-    sh.className = 'shell exp-map';
-    e.target.textContent = '목록 ↑';
-  } else {
-    sheetState = 'normal';
-    sh.className = 'shell';
-    e.target.textContent = '지도 ↑';
-  }
-  requestAnimationFrame(() => refit(false));
+document.querySelectorAll('[data-tm-tf]').forEach(btn => {
+  btn.addEventListener('click', () => syncTypeFilter(btn.dataset.tmTf));
 });
 
 window.addEventListener('resize', () => {
@@ -980,10 +1409,16 @@ function stepLightbox(delta) {
 document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
 document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
 document.addEventListener('keydown', (e) => {
-  if (!lbOpen) return;
-  if (e.key === 'Escape') closeLightbox();
-  else if (e.key === 'ArrowLeft') stepLightbox(-1);
-  else if (e.key === 'ArrowRight') stepLightbox(1);
+  if (lbOpen) {
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    else if (e.key === 'ArrowRight') stepLightbox(1);
+    return;
+  }
+  if (tmOpen && e.key === 'Escape') {
+    tmOpen = false;
+    renderTableModal();
+  }
 });
 
 update(true);
