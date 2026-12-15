@@ -178,15 +178,28 @@
   /* Transit route card */
   .route-box {
     background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
   }
+  .rb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .rb-title { font-size: 12px; font-weight: 800; }
-  .rb-item { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .rb-item + .rb-item { padding-top: 8px; border-top: 1px solid var(--border); }
+  .rf-group { display: inline-flex; gap: 4px; }
+  .rf-btn {
+    min-height: 30px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--sub); font-size: 11px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rf-btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  button.rb-item {
+    width: 100%; background: none; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 9px; text-align: left; color: inherit; font: inherit; cursor: pointer;
+    display: flex; flex-direction: column; gap: 5px; min-width: 0;
+  }
+  button.rb-item:hover { background: var(--bg); }
+  button.rb-item.on { border-color: var(--s2); background: var(--bg); box-shadow: inset 0 0 0 1px var(--s2); }
   .rb-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; flex-wrap: wrap; }
   .rb-xfer {
     font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-    background: var(--bg); border: 1px solid var(--border); color: var(--sub);
+    background: var(--card); border: 1px solid var(--border); color: var(--sub);
   }
   .rb-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.35; max-width: 100%; }
   .rb-step { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; flex-wrap: wrap; }
@@ -201,6 +214,7 @@
   .rc-l3 { background: #EF7C1C; }
   .rc-l5 { background: #996CAC; }
   .rc-l6 { background: #CD7C2F; }
+  .rc-l7 { background: #747F00; }
   .rc-sb { background: #F5A200; color: #111827; }
   .rc-bblue { background: #2563EB; }
   .rc-bgreen { background: #16A34A; }
@@ -208,6 +222,14 @@
   .rc-bteal { background: #0D9488; }
   .rb-desc { font-weight: 600; word-break: keep-all; }
   .rb-alt { font-size: 11px; color: var(--sub); }
+  .line-lbl { cursor: pointer; border-width: 1.5px; }
+  .line-lbl.on { background: #111827; color: #ffffff; border-color: #111827; }
+  .stn-lbl {
+    width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -140%);
+    background: #111827; color: #ffffff; border: 1.5px solid #ffffff; padding: 1px 6px;
+    border-radius: 6px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28); pointer-events: none;
+  }
 
   /* Lightbox modal */
   .lb {
@@ -367,7 +389,7 @@
   </div>
 </div>
 
-<script id="gz-data" type="application/json">{"items":[{"id":"dap","name":"답십리 530-14","sub":"동대문구 답십리동 · 2025.08 신축","addr":"서울특별시 동대문구 황물로 150","lat":37.566377,"lng":127.054698,"type":"s2","typeShort":"신혼Ⅱ","verdict":"역세권 신축, 비용 부담","count":8,"quota":24,"apps":169,"py":{"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","pinPy":"17평"},"rooms":"방2 · 욕실2","areaPts":14,"condPts":7,"oddsPts":10,"pricing":{"le80":{"dep":"2억 6,931만~2억 8,434만","rent":"39~41만","realMin":98,"realMax":103,"realMed":99},"gt80":{"dep":"3억 778만~3억 2,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"costSub":"관리비 20만+","nam":25,"dogok":42,"sum":67,"pros":["역 도보 3분 · 주차 195대"],"cons":["저층 6호 뷰 막힘"],"units":{"gt80":["1403호(14층): 전용 17.0평 · 보증 3억 2,496만/월 45.5만 (실질 117만)","201호(2층): 전용 17.0평 · 보증 3억 910만/월 43.3만 (실질 111만)","2~4층 6호: 전용 16.9평 · 실질 111~112만"],"le80":["1403호(14층): 전용 17.0평 · 보증 2억 8,434만/월 40.7만 (실질 103만)","201호(2층): 전용 17.0평 · 보증 2억 7,047만/월 38.8만 (실질 98만)","2~4층 6호: 전용 16.9평 · 실질 98~99만"]},"media":{"photos":[{"src":"media/dap/photo_01.webp","cap":"건물 외관"},{"src":"media/dap/photo_02.webp","cap":"C타입 거실"},{"src":"media/dap/photo_03.webp","cap":"C타입 주방·냉장고장"},{"src":"media/dap/photo_04.webp","cap":"B타입 거실·중문"},{"src":"media/dap/photo_05.webp","cap":"안방·붙박이장"},{"src":"media/dap/photo_06.webp","cap":"침실 2"},{"src":"media/dap/photo_07.webp","cap":"C타입 파우더룸"},{"src":"media/dap/photo_08.webp","cap":"욕실·샤워부스"}],"plans":[{"src":"media/dap/plan_01.webp","cap":"기준층 배치도(2~15층)"},{"src":"media/dap/plan_02.webp","cap":"A·B타입 평면도(1403호)"},{"src":"media/dap/plan_03.webp","cap":"B1·C타입 평면도"}],"pdfs":{"photos":[{"label":"B타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642696"},{"label":"C타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642695"}],"plans":[{"label":"현황도 (A·B·B1·C·C1타입) PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642694"}]}},"transit":{"euljiro":{"time":"25분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"l2","b":"2호선","d":"왕십리역 환승 (10분)"},{"c":"end","b":"","d":"을지로입구역 · 도보 3분"}],"alt":"직행 9301 무환승 33분"},"dogok":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"5호선→7호선(군자)→수인분당(강남구청) 44분"}}},{"id":"mig","name":"응암 미가 마하나임","sub":"은평구 응암동 · 2026.05 첫입주","addr":"서울특별시 은평구 응암로 222","lat":37.591736,"lng":126.917864,"type":"s2","typeShort":"신혼Ⅱ","verdict":"72호 공급 최대, 도곡 멀어","count":72,"quota":180,"apps":672,"py":{"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","pinPy":"15~23평"},"rooms":"방3 · 욕실2","areaPts":14,"condPts":9,"oddsPts":19,"pricing":{"le80":{"dep":"2억 1,280만~2억 5,592만","rent":"27~32만","realMin":73,"realMax":88,"realMed":85},"gt80":{"dep":"2억 4,320만~2억 9,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"costSub":"관리비 별도","nam":42,"dogok":70,"sum":112,"pros":["72호로 가장 넉넉 · 3룸 첫입주"],"cons":["도곡 편도 70분"],"units":{"gt80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 83~88만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 93~100만"],"le80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 73~78만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 82~88만"]},"media":{"photos":[{"src":"media/mig/photo_01.webp","cap":"건물 외관"},{"src":"media/mig/photo_02.webp","cap":"거실(A타입)"},{"src":"media/mig/photo_03.webp","cap":"주방·냉장고장"},{"src":"media/mig/photo_04.webp","cap":"안방(B타입)"},{"src":"media/mig/photo_05.webp","cap":"침실 2·양면창"},{"src":"media/mig/photo_06.webp","cap":"침실 3·붙박이장"},{"src":"media/mig/photo_07.webp","cap":"거실 욕실"},{"src":"media/mig/photo_08.webp","cap":"다용도실·보일러"}],"plans":[{"src":"media/mig/plan_01.webp","cap":"오피스텔 평면도(3~5층)"},{"src":"media/mig/plan_02.webp","cap":"오피스텔 면적표(3~5층)"},{"src":"media/mig/plan_03.webp","cap":"아파트 평면도(6~20층)"},{"src":"media/mig/plan_04.webp","cap":"아파트 면적표(6~20층)"}],"pdfs":{"photos":[{"label":"A타입(1·4호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650015"},{"label":"B타입(2·3호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650016"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69463284"}]}},"transit":{"euljiro":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (5분)"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 환승 (32분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"지선→3호선(녹번)→1호선(종로3가) 39분"},"dogok":{"time":"70분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (10분)"},{"c":"l3","b":"3호선","d":"녹번역 환승 (42분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 하차 동일 70분"}}},{"id":"dk","name":"서초 DK밸리뷰시티","sub":"서초구 서초동 · 2019.12 준공","addr":"서울특별시 서초구 반포대로14길 14","lat":37.485055,"lng":127.011811,"type":"s2","typeShort":"신혼Ⅱ","verdict":"출퇴근 최단, 11평 협소","count":2,"quota":6,"apps":65,"py":{"exclStr":"11.4평","suppStr":"15.7평","pinPy":"11평"},"rooms":"방2 · 욕실1","areaPts":6,"condPts":5,"oddsPts":6,"pricing":{"le80":{"dep":"1억 6,937만~1억 7,319만","rent":"22~23만","realMin":60,"realMax":61,"realMed":60},"gt80":{"dep":"1억 9,356만~1억 9,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"costSub":"관리비 8~13만+","nam":41,"dogok":25,"sum":66,"pros":["도곡 25분 직결 · 서초 입지"],"cons":["전용 11.4평 · 저층 채광 약함"],"units":{"gt80":["2동204호(2층): 전용 11.4평 · 보증 1억 9,356만/월 25.0만 (실질 68만)","2동404호(4층): 전용 11.4평 · 보증 1억 9,793만/월 25.5만 (실질 69만)"],"le80":["2동204호(2층): 전용 11.4평 · 보증 1억 6,937만/월 22.3만 (실질 60만)","2동404호(4층): 전용 11.4평 · 보증 1억 7,319만/월 22.8만 (실질 61만)"]},"media":{"photos":[{"src":"media/dk/photo_01.webp","cap":"건물 외관"},{"src":"media/dk/photo_02.webp","cap":"거실"},{"src":"media/dk/photo_03.webp","cap":"주방"},{"src":"media/dk/photo_04.webp","cap":"침실 1"},{"src":"media/dk/photo_05.webp","cap":"거실·방 중문"},{"src":"media/dk/photo_06.webp","cap":"침실 2"},{"src":"media/dk/photo_07.webp","cap":"욕실"}],"plans":[{"src":"media/dk/plan_01.webp","cap":"2층 204호 평면도"},{"src":"media/dk/plan_02.webp","cap":"4층 404호 평면도"}],"pdfs":{"photos":[{"label":"102동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676817"}],"plans":[{"label":"102동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676816"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 (22분)"},{"c":"l1","b":"1호선","d":"종로3가역 환승 (1분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"3호선 을지로3가역 무환승 48분"},"dogok":{"time":"25분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 직통 (6분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 직통 25분 · 지선 3420 33분"}}},{"id":"dong","name":"장안동 동트리움","sub":"동대문구 장안동 · 2022 준공","addr":"서울특별시 동대문구 한천로 204","lat":37.57912,"lng":127.068828,"type":"s1","typeShort":"신혼Ⅰ","verdict":"월 40만원대, 소득기준 확인","count":2,"quota":6,"apps":51,"py":{"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","pinPy":"18평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":8,"pricing":{"max":{"dep":"8,745만~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"costSub":"최대전환 기준","nam":41,"dogok":51,"sum":92,"pros":["18평 월 40만원대 가성비"],"cons":["비역세권 · 신혼Ⅰ 소득기준 확인"],"units":{"gt80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"],"le80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"]},"media":{"photos":[{"src":"media/dong/photo_01.webp","cap":"B동 정면 외관"},{"src":"media/dong/photo_02.webp","cap":"A동 정면 외관"},{"src":"media/dong/photo_03.webp","cap":"거실·주방 통합 전경"},{"src":"media/dong/photo_04.webp","cap":"거실 창호 전경"},{"src":"media/dong/photo_05.webp","cap":"침실 1"},{"src":"media/dong/photo_06.webp","cap":"주방 싱크대·식탁등"},{"src":"media/dong/photo_07.webp","cap":"침실 2 (완강기)"},{"src":"media/dong/photo_08.webp","cap":"욕실 전경"}],"plans":[{"src":"media/dong/plan_01.webp","cap":"B동 7층(703호) 평면도"},{"src":"media/dong/plan_02.webp","cap":"A동 4층(407호) 평면도"}],"pdfs":{"photos":[{"label":"B동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68653788"},{"label":"A동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68654227"}],"plans":[{"label":"B동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644069"},{"label":"A동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644157"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2230","d":"배봉초·전농우성 (12분)"},{"c":"l1","b":"1호선","d":"청량리역 환승 (13분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"지선 2233→간선 262 46분"},"dogok":{"time":"51분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2013","d":"배봉초·전농우성 (15분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"지선 2211→경의중앙(회기)→수인분당 54분"}}},{"id":"seg","name":"세곡 강남투엠캐슬","sub":"강남구 세곡동 · 2019.07 준공","addr":"서울특별시 강남구 헌릉로569길 3","lat":37.466806,"lng":127.101327,"type":"s2","typeShort":"신혼Ⅱ","verdict":"환경 쾌적, 관리비·경쟁 부담","count":3,"quota":9,"apps":164,"py":{"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","pinPy":"17~20평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":3,"pricing":{"le80":{"dep":"1억 9,166만~1억 9,643만","rent":"25~26만","realMin":67,"realMax":69,"realMed":69},"gt80":{"dep":"2억 1,904만~2억 2,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"costSub":"관리비 약 30만","nam":53,"dogok":49,"sum":102,"pros":["단열·주변환경 우수 · 17~20평"],"cons":["관리비 약 30만 · 18.2:1 경쟁"],"units":{"gt80":["505호(5층): 전용 20.3평 · 보증 2억 2,263만/월 28.7만 (실질 78만)","506호(5층): 전용 17.8평 · 보증 2억 1,904만/월 28.2만 (실질 76만)","810호(8층): 전용 16.9평 · 보증 2억 2,449만/월 29.0만 (실질 78만)"],"le80":["505호(5층): 전용 20.3평 · 보증 1억 9,480만/월 25.7만 (실질 69만)","506호(5층): 전용 17.8평 · 보증 1억 9,166만/월 25.3만 (실질 67만)","810호(8층): 전용 16.9평 · 보증 1억 9,643만/월 25.9만 (실질 69만)"]},"media":{"photos":[{"src":"media/seg/photo_01.webp","cap":"외관·거실·욕실 사진시트"},{"src":"media/seg/photo_02.webp","cap":"거실 창호 전경"},{"src":"media/seg/photo_03.webp","cap":"주방 ㄱ자 싱크대"},{"src":"media/seg/photo_04.webp","cap":"침실 2 및 욕실 입구"}],"plans":[{"src":"media/seg/plan_01.webp","cap":"5층 평면도 (505·506호)"},{"src":"media/seg/plan_02.webp","cap":"8층 평면도 (810호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657534"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657533"}]}},"transit":{"euljiro":{"time":"53분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bred","b":"직행 9200","d":"은곡마을·LH이편한세상 (45분)"},{"c":"end","b":"","d":"우리은행종로지점 · 도보 3분"}],"alt":"강남06-2→수인분당(수서)→2호선(왕십리) 65분"},"dogok":{"time":"49분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"bblue","b":"간선 452","d":"은곡마을진입로 (17분)"},{"c":"bteal","b":"일반 11-3","d":"양재꽃시장 환승 (18분)"},{"c":"end","b":"","d":"군인공제회관 하차"}],"alt":"강남06-2→수인분당/3호선(수서→도곡) 40~41분"}}},{"id":"nok","name":"은평 녹번타워","sub":"은평구 녹번동 · 2025.02 신축","addr":"서울특별시 은평구 응암로 356","lat":37.60274,"lng":126.922854,"type":"s1","typeShort":"신혼Ⅰ","verdict":"21.5평 신축, 1호 공급","count":1,"quota":3,"apps":73,"py":{"exclStr":"21.5평","suppStr":"29.8평","pinPy":"22평"},"rooms":"방2 · 거실","areaPts":15,"condPts":8,"oddsPts":2,"pricing":{"max":{"dep":"1억 263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"costSub":"최대전환 기준","nam":40,"dogok":72,"sum":112,"pros":["전용 21.5평 최대 · 25년 신축"],"cons":["단 1호(24.3:1) · 도곡 72분"],"units":{"gt80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"],"le80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"]},"media":{"photos":[{"src":"media/nok/photo_01.webp","cap":"건물 정면 외관"},{"src":"media/nok/photo_02.webp","cap":"건물 코너 외관"},{"src":"media/nok/photo_03.webp","cap":"거실 창호 전경"},{"src":"media/nok/photo_04.webp","cap":"주방 싱크대 정면"},{"src":"media/nok/photo_05.webp","cap":"주방·다용도실 전경"},{"src":"media/nok/photo_06.webp","cap":"침실 1 (발코니)"},{"src":"media/nok/photo_07.webp","cap":"침실 2 (붙박이장)"},{"src":"media/nok/photo_08.webp","cap":"욕실 (샤워부스)"}],"plans":[{"src":"media/nok/plan_01.webp","cap":"5층 평면도 (504호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603698"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603697"}]}},"transit":{"euljiro":{"time":"40분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"7분"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 직통 (31분)"},{"c":"end","b":"","d":"을지로입구역·광교 하차"}],"alt":"간선 707(녹번초 도보 3분)→광화문 환승 36분"},"dogok":{"time":"72분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"6분"},{"c":"l6","b":"6호선","d":"역촌역 (1분)"},{"c":"l3","b":"3호선","d":"불광역 환승 (44분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"간선 707·752→3호선(녹번→매봉) 67분"}}}],"workplaces":{"euljiro":{"lat":37.57,"lng":126.98,"label":"을지로"},"dogok":{"lat":37.49,"lng":127.05,"label":"도곡"}}}</script>
+<script id="gz-data" type="application/json">{"items":[{"id":"dap","name":"답십리 530-14","sub":"동대문구 답십리동 · 2025.08 신축","addr":"서울특별시 동대문구 황물로 150","lat":37.566377,"lng":127.054698,"type":"s2","typeShort":"신혼Ⅱ","verdict":"역세권 신축, 비용 부담","count":8,"quota":24,"apps":169,"py":{"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","pinPy":"17평"},"rooms":"방2 · 욕실2","areaPts":14,"condPts":7,"oddsPts":10,"pricing":{"le80":{"dep":"2억 6,931만~2억 8,434만","rent":"39~41만","realMin":98,"realMax":103,"realMed":99},"gt80":{"dep":"3억 778만~3억 2,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"costSub":"관리비 20만+","nam":25,"dogok":42,"sum":67,"pros":["역 도보 3분 · 주차 195대"],"cons":["저층 6호 뷰 막힘"],"units":{"gt80":["1403호(14층): 전용 17.0평 · 보증 3억 2,496만/월 45.5만 (실질 117만)","201호(2층): 전용 17.0평 · 보증 3억 910만/월 43.3만 (실질 111만)","2~4층 6호: 전용 16.9평 · 실질 111~112만"],"le80":["1403호(14층): 전용 17.0평 · 보증 2억 8,434만/월 40.7만 (실질 103만)","201호(2층): 전용 17.0평 · 보증 2억 7,047만/월 38.8만 (실질 98만)","2~4층 6호: 전용 16.9평 · 실질 98~99만"]},"media":{"photos":[{"src":"media/dap/photo_01.webp","cap":"건물 외관"},{"src":"media/dap/photo_02.webp","cap":"C타입 거실"},{"src":"media/dap/photo_03.webp","cap":"C타입 주방·냉장고장"},{"src":"media/dap/photo_04.webp","cap":"B타입 거실·중문"},{"src":"media/dap/photo_05.webp","cap":"안방·붙박이장"},{"src":"media/dap/photo_06.webp","cap":"침실 2"},{"src":"media/dap/photo_07.webp","cap":"C타입 파우더룸"},{"src":"media/dap/photo_08.webp","cap":"욕실·샤워부스"}],"plans":[{"src":"media/dap/plan_01.webp","cap":"기준층 배치도(2~15층)"},{"src":"media/dap/plan_02.webp","cap":"A·B타입 평면도(1403호)"},{"src":"media/dap/plan_03.webp","cap":"B1·C타입 평면도"}],"pdfs":{"photos":[{"label":"B타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642696"},{"label":"C타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642695"}],"plans":[{"label":"현황도 (A·B·B1·C·C1타입) PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642694"}]}},"transit":{"euljiro":{"time":"25분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"l2","b":"2호선","d":"왕십리역 환승 (10분)"},{"c":"end","b":"","d":"을지로입구역 · 도보 3분"}],"alt":"직행 9301 무환승 33분"},"dogok":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"5호선→7호선(군자)→수인분당(강남구청) 44분"}},"geom":{"euljiro":{"duration":26,"steps":[{"kind":"subway","c":"l5","label":"5호선","from":"답십리","to":"왕십리","pts":[[37.5671,127.0524],[37.5686,127.05],[37.5686,127.0474],[37.5657,127.0422],[37.5618,127.0372]]},{"kind":"subway","c":"l2","label":"2호선","from":"왕십리","to":"을지로입구","pts":[[37.5612,127.0373],[37.5613,127.0354],[37.5627,127.0331],[37.5646,127.0284],[37.5657,127.0208],[37.5649,127.0117],[37.566,127.0077],[37.5669,127.0025],[37.566,126.9822]]}],"walks":[[[37.56638,127.0547],[37.5671,127.0524]],[[37.5618,127.0372],[37.5612,127.0373]],[[37.566,126.9822],[37.57,126.98]]]},"dogok":{"duration":44,"steps":[{"kind":"subway","c":"l5","label":"5호선","from":"답십리","to":"왕십리","pts":[[37.5671,127.0524],[37.5686,127.05],[37.5686,127.0474],[37.5657,127.0422],[37.5618,127.0372]]},{"kind":"subway","c":"sb","label":"수인분당선","from":"왕십리","to":"도곡","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.5534,127.0409],[37.5518,127.0435],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.491,127.0554]]}],"walks":[[[37.56638,127.0547],[37.5671,127.0524]],[[37.5618,127.0372],[37.5615,127.0387]],[[37.491,127.0554],[37.49,127.05]]]}}},{"id":"mig","name":"응암 미가 마하나임","sub":"은평구 응암동 · 2026.05 첫입주","addr":"서울특별시 은평구 응암로 222","lat":37.591736,"lng":126.917864,"type":"s2","typeShort":"신혼Ⅱ","verdict":"72호 공급 최대, 도곡 멀어","count":72,"quota":180,"apps":672,"py":{"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","pinPy":"15~23평"},"rooms":"방3 · 욕실2","areaPts":14,"condPts":9,"oddsPts":19,"pricing":{"le80":{"dep":"2억 1,280만~2억 5,592만","rent":"27~32만","realMin":73,"realMax":88,"realMed":85},"gt80":{"dep":"2억 4,320만~2억 9,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"costSub":"관리비 별도","nam":42,"dogok":70,"sum":112,"pros":["72호로 가장 넉넉 · 3룸 첫입주"],"cons":["도곡 편도 70분"],"units":{"gt80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 83~88만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 93~100만"],"le80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 73~78만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 82~88만"]},"media":{"photos":[{"src":"media/mig/photo_01.webp","cap":"건물 외관"},{"src":"media/mig/photo_02.webp","cap":"거실(A타입)"},{"src":"media/mig/photo_03.webp","cap":"주방·냉장고장"},{"src":"media/mig/photo_04.webp","cap":"안방(B타입)"},{"src":"media/mig/photo_05.webp","cap":"침실 2·양면창"},{"src":"media/mig/photo_06.webp","cap":"침실 3·붙박이장"},{"src":"media/mig/photo_07.webp","cap":"거실 욕실"},{"src":"media/mig/photo_08.webp","cap":"다용도실·보일러"}],"plans":[{"src":"media/mig/plan_01.webp","cap":"오피스텔 평면도(3~5층)"},{"src":"media/mig/plan_02.webp","cap":"오피스텔 면적표(3~5층)"},{"src":"media/mig/plan_03.webp","cap":"아파트 평면도(6~20층)"},{"src":"media/mig/plan_04.webp","cap":"아파트 면적표(6~20층)"}],"pdfs":{"photos":[{"label":"A타입(1·4호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650015"},{"label":"B타입(2·3호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650016"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69463284"}]}},"transit":{"euljiro":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (5분)"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 환승 (32분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"지선→3호선(녹번)→1호선(종로3가) 39분"},"dogok":{"time":"70분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (10분)"},{"c":"l3","b":"3호선","d":"녹번역 환승 (42분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 하차 동일 70분"}},"geom":{"euljiro":{"duration":41,"steps":[{"kind":"bus","c":"bgreen","label":"지선 7025·7730","from":"응암3동주민센터","to":"본서부병원","pts":[[37.5915,126.9177],[37.5952,126.9187],[37.5999,126.9222],[37.6006,126.9236]]},{"kind":"bus","c":"bblue","label":"간선 702A·702B","from":"본서부병원","to":"을지로입구역.광교","pts":[[37.6006,126.9236],[37.6014,126.9278],[37.6006,126.9357],[37.5946,126.9406],[37.5919,126.9411],[37.5904,126.9423],[37.5838,126.9494],[37.5811,126.951],[37.5659,126.9664],[37.5659,126.9669],[37.5688,126.9699],[37.5702,126.9723],[37.5702,126.9821],[37.5697,126.9826]]}],"walks":[[[37.59174,126.91786],[37.5915,126.9177]],[[37.6006,126.9236],[37.6006,126.9236]],[[37.5697,126.9826],[37.57,126.98]]]},"dogok":{"duration":72,"steps":[{"kind":"bus","c":"bgreen","label":"지선 7025·7730","from":"응암3동주민센터","to":"녹번역","pts":[[37.5915,126.9177],[37.5952,126.9187],[37.6003,126.9227],[37.6014,126.9278],[37.6008,126.9342]]},{"kind":"subway","c":"l3","label":"3호선","from":"녹번","to":"매봉","pts":[[37.6009,126.9358],[37.5945,126.9407],[37.5919,126.9413],[37.5905,126.9422],[37.5841,126.9492],[37.5809,126.9514],[37.5731,126.9594],[37.5727,126.962],[37.5744,126.9673],[37.5761,126.97],[37.5755,126.977],[37.5759,126.9803],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5601,126.997],[37.559,127.0031],[37.5591,127.0058],[37.5586,127.0073],[37.5575,127.0088],[37.5492,127.0153],[37.5467,127.0165],[37.543,127.0169],[37.5412,127.0176],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.5142,127.0142],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.5006,127.0082],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4827,127.0188],[37.4826,127.0201],[37.4859,127.0441],[37.487,127.0469]]}],"walks":[[[37.59174,126.91786],[37.5915,126.9177]],[[37.6008,126.9342],[37.6009,126.9358]],[[37.487,127.0469],[37.49,127.05]]]}}},{"id":"dk","name":"서초 DK밸리뷰시티","sub":"서초구 서초동 · 2019.12 준공","addr":"서울특별시 서초구 반포대로14길 14","lat":37.485055,"lng":127.011811,"type":"s2","typeShort":"신혼Ⅱ","verdict":"출퇴근 최단, 11평 협소","count":2,"quota":6,"apps":65,"py":{"exclStr":"11.4평","suppStr":"15.7평","pinPy":"11평"},"rooms":"방2 · 욕실1","areaPts":6,"condPts":5,"oddsPts":6,"pricing":{"le80":{"dep":"1억 6,937만~1억 7,319만","rent":"22~23만","realMin":60,"realMax":61,"realMed":60},"gt80":{"dep":"1억 9,356만~1억 9,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"costSub":"관리비 8~13만+","nam":41,"dogok":25,"sum":66,"pros":["도곡 25분 직결 · 서초 입지"],"cons":["전용 11.4평 · 저층 채광 약함"],"units":{"gt80":["2동204호(2층): 전용 11.4평 · 보증 1억 9,356만/월 25.0만 (실질 68만)","2동404호(4층): 전용 11.4평 · 보증 1억 9,793만/월 25.5만 (실질 69만)"],"le80":["2동204호(2층): 전용 11.4평 · 보증 1억 6,937만/월 22.3만 (실질 60만)","2동404호(4층): 전용 11.4평 · 보증 1억 7,319만/월 22.8만 (실질 61만)"]},"media":{"photos":[{"src":"media/dk/photo_01.webp","cap":"건물 외관"},{"src":"media/dk/photo_02.webp","cap":"거실"},{"src":"media/dk/photo_03.webp","cap":"주방"},{"src":"media/dk/photo_04.webp","cap":"침실 1"},{"src":"media/dk/photo_05.webp","cap":"거실·방 중문"},{"src":"media/dk/photo_06.webp","cap":"침실 2"},{"src":"media/dk/photo_07.webp","cap":"욕실"}],"plans":[{"src":"media/dk/plan_01.webp","cap":"2층 204호 평면도"},{"src":"media/dk/plan_02.webp","cap":"4층 404호 평면도"}],"pdfs":{"photos":[{"label":"102동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676817"}],"plans":[{"label":"102동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676816"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 (22분)"},{"c":"l2","b":"2호선","d":"을지로3가역 환승 (2분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"3호선→1호선 종각 41분 · 을지로3가 무환승 48분"},"dogok":{"time":"25분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 직통 (6분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 직통 25분 · 지선 3420 33분"}},"geom":{"euljiro":{"duration":42,"steps":[{"kind":"subway","c":"l3","label":"3호선","from":"남부터미널","to":"을지로3가","pts":[[37.4849,127.0163],[37.4873,127.0149],[37.4983,127.0126],[37.4994,127.0113],[37.5006,127.0082],[37.5015,127.0067],[37.5068,127.004],[37.5082,127.004],[37.5098,127.0052],[37.512,127.0096],[37.5197,127.0279],[37.527,127.0284],[37.5306,127.025],[37.5412,127.0176],[37.543,127.0169],[37.5467,127.0165],[37.5486,127.0156],[37.5577,127.0086],[37.559,127.0062],[37.559,127.0031],[37.5601,126.997],[37.5608,126.995],[37.5626,126.9933],[37.5664,126.9926]]},{"kind":"subway","c":"l2","label":"2호선","from":"을지로3가","to":"을지로입구","pts":[[37.5663,126.9911],[37.566,126.9822]]}],"walks":[[[37.48506,127.01181],[37.4849,127.0163]],[[37.5664,126.9926],[37.5663,126.9911]],[[37.566,126.9822],[37.57,126.98]]]},"dogok":{"duration":25,"steps":[{"kind":"subway","c":"l3","label":"3호선","from":"남부터미널","to":"도곡","pts":[[37.4849,127.0163],[37.4832,127.0176],[37.4826,127.0196],[37.4859,127.0441],[37.4909,127.0553]]}],"walks":[[[37.48506,127.01181],[37.4849,127.0163]],[[37.4909,127.0553],[37.49,127.05]]]}}},{"id":"dong","name":"장안동 동트리움","sub":"동대문구 장안동 · 2022 준공","addr":"서울특별시 동대문구 한천로 204","lat":37.57912,"lng":127.068828,"type":"s1","typeShort":"신혼Ⅰ","verdict":"월 40만원대, 소득기준 확인","count":2,"quota":6,"apps":51,"py":{"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","pinPy":"18평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":8,"pricing":{"max":{"dep":"8,745만~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"costSub":"최대전환 기준","nam":41,"dogok":51,"sum":92,"pros":["18평 월 40만원대 가성비"],"cons":["비역세권 · 신혼Ⅰ 소득기준 확인"],"units":{"gt80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"],"le80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"]},"media":{"photos":[{"src":"media/dong/photo_01.webp","cap":"B동 정면 외관"},{"src":"media/dong/photo_02.webp","cap":"A동 정면 외관"},{"src":"media/dong/photo_03.webp","cap":"거실·주방 통합 전경"},{"src":"media/dong/photo_04.webp","cap":"거실 창호 전경"},{"src":"media/dong/photo_05.webp","cap":"침실 1"},{"src":"media/dong/photo_06.webp","cap":"주방 싱크대·식탁등"},{"src":"media/dong/photo_07.webp","cap":"침실 2 (완강기)"},{"src":"media/dong/photo_08.webp","cap":"욕실 전경"}],"plans":[{"src":"media/dong/plan_01.webp","cap":"B동 7층(703호) 평면도"},{"src":"media/dong/plan_02.webp","cap":"A동 4층(407호) 평면도"}],"pdfs":{"photos":[{"label":"B동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68653788"},{"label":"A동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68654227"}],"plans":[{"label":"B동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644069"},{"label":"A동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644157"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2230","d":"배봉초·전농우성 (12분)"},{"c":"l1","b":"1호선","d":"청량리역 환승 (13분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"지선 2233→간선 262 46분"},"dogok":{"time":"51분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2013","d":"배봉초·전농우성 (15분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"지선 2211→경의중앙(회기)→수인분당 54분"}},"geom":{"euljiro":{"duration":40,"steps":[{"kind":"bus","c":"bgreen","label":"지선 2230","from":"배봉초등학교.전농우성아파트","to":"청량리역환승센터","pts":[[37.5788,127.0675],[37.5778,127.0586],[37.578,127.0577],[37.5853,127.0525],[37.5857,127.0515],[37.5805,127.0457]]},{"kind":"subway","c":"l1","label":"1호선","from":"청량리","to":"종각","pts":[[37.5802,127.0453],[37.5782,127.0389],[37.578,127.0312],[37.5736,127.0179],[37.5712,127.0084],[37.5702,126.9832]]}],"walks":[[[37.57912,127.06883],[37.5788,127.0675]],[[37.5805,127.0457],[37.5802,127.0453]],[[37.5702,126.9832],[37.57,126.98]]]},"dogok":{"duration":56,"steps":[{"kind":"bus","c":"bgreen","label":"지선 2013","from":"배봉초등학교.전농우성아파트","to":"한양대부속고등학교","pts":[[37.5788,127.0675],[37.5777,127.0579],[37.5751,127.0538],[37.5704,127.0491],[37.5656,127.0417],[37.5623,127.0416],[37.5604,127.0411]]},{"kind":"subway","c":"sb","label":"수인분당선","from":"왕십리","to":"도곡","pts":[[37.5615,127.0387],[37.5544,127.0401],[37.5534,127.0409],[37.5518,127.0435],[37.551,127.0439],[37.5446,127.0449],[37.5302,127.0415],[37.5241,127.0394],[37.5222,127.0394],[37.5095,127.0442],[37.5058,127.0483],[37.491,127.0554]]}],"walks":[[[37.57912,127.06883],[37.5788,127.0675]],[[37.5604,127.0411],[37.5615,127.0387]],[[37.491,127.0554],[37.49,127.05]]]}}},{"id":"seg","name":"세곡 강남투엠캐슬","sub":"강남구 세곡동 · 2019.07 준공","addr":"서울특별시 강남구 헌릉로569길 3","lat":37.466806,"lng":127.101327,"type":"s2","typeShort":"신혼Ⅱ","verdict":"환경 쾌적, 관리비·경쟁 부담","count":3,"quota":9,"apps":164,"py":{"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","pinPy":"17~20평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":3,"pricing":{"le80":{"dep":"1억 9,166만~1억 9,643만","rent":"25~26만","realMin":67,"realMax":69,"realMed":69},"gt80":{"dep":"2억 1,904만~2억 2,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"costSub":"관리비 약 30만","nam":53,"dogok":49,"sum":102,"pros":["단열·주변환경 우수 · 17~20평"],"cons":["관리비 약 30만 · 18.2:1 경쟁"],"units":{"gt80":["505호(5층): 전용 20.3평 · 보증 2억 2,263만/월 28.7만 (실질 78만)","506호(5층): 전용 17.8평 · 보증 2억 1,904만/월 28.2만 (실질 76만)","810호(8층): 전용 16.9평 · 보증 2억 2,449만/월 29.0만 (실질 78만)"],"le80":["505호(5층): 전용 20.3평 · 보증 1억 9,480만/월 25.7만 (실질 69만)","506호(5층): 전용 17.8평 · 보증 1억 9,166만/월 25.3만 (실질 67만)","810호(8층): 전용 16.9평 · 보증 1억 9,643만/월 25.9만 (실질 69만)"]},"media":{"photos":[{"src":"media/seg/photo_01.webp","cap":"외관·거실·욕실 사진시트"},{"src":"media/seg/photo_02.webp","cap":"거실 창호 전경"},{"src":"media/seg/photo_03.webp","cap":"주방 ㄱ자 싱크대"},{"src":"media/seg/photo_04.webp","cap":"침실 2 및 욕실 입구"}],"plans":[{"src":"media/seg/plan_01.webp","cap":"5층 평면도 (505·506호)"},{"src":"media/seg/plan_02.webp","cap":"8층 평면도 (810호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657534"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657533"}]}},"transit":{"euljiro":{"time":"53분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bred","b":"직행 9200","d":"은곡마을·LH이편한세상 (45분)"},{"c":"end","b":"","d":"을지로1가·종로 하차"}],"alt":"강남06-2→수인분당(수서)→2호선(왕십리) 65분"},"dogok":{"time":"49분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bblue","b":"간선 741","d":"은곡마을·LH이편한세상 (19분)"},{"c":"bteal","b":"일반 11-3","d":"양재꽃시장 환승 (18분)"},{"c":"end","b":"","d":"군인공제회관 하차"}],"alt":"강남06-2→수인분당/3호선(수서→도곡) 40~41분"}},"geom":{"euljiro":{"duration":49,"steps":[{"kind":"bus","c":"bred","label":"직행 9200","from":"은곡마을.LH이편한세상","to":"을지로1가·종로","pts":[[37.4655,127.1027],[37.4658,127.0983],[37.4655,127.0963],[37.4554,127.0651],[37.456,127.0627],[37.4623,127.0479],[37.4657,127.0433],[37.4649,127.041],[37.4654,127.0384],[37.4739,127.0304],[37.4766,127.0288],[37.511,127.0158],[37.5149,127.0157],[37.5183,127.017],[37.52,127.0184],[37.5222,127.0179],[37.5303,127.0103],[37.5386,127.0044],[37.5407,127.0037],[37.5423,127.0017],[37.5565,126.9927],[37.559,126.992],[37.5605,126.9895],[37.5628,126.9889],[37.5645,126.9878],[37.5662,126.9876],[37.5663,126.9835],[37.5666,126.9829]]}],"walks":[[[37.46681,127.10133],[37.4655,127.1027]],[[37.5666,126.9829],[37.57,126.98]]]},"dogok":{"duration":44,"steps":[{"kind":"bus","c":"bblue","label":"간선 741","from":"은곡마을.LH이편한세상","to":"매헌시민의숲","pts":[[37.4655,127.1027],[37.4658,127.0983],[37.4655,127.0963],[37.4556,127.0663],[37.4554,127.0644],[37.4633,127.0461],[37.4693,127.0394]]},{"kind":"bus","c":"bteal","label":"일반 11-3","from":"양재2동주민센터.양재꽃시장","to":"군인공제회관","pts":[[37.4695,127.0397],[37.4713,127.039],[37.4795,127.0388],[37.4818,127.0372],[37.4841,127.0349],[37.4846,127.0351],[37.4859,127.0447]]}],"walks":[[[37.46681,127.10133],[37.4655,127.1027]],[[37.4693,127.0394],[37.4695,127.0397]],[[37.4859,127.0447],[37.49,127.05]]]}}},{"id":"nok","name":"은평 녹번타워","sub":"은평구 녹번동 · 2025.02 신축","addr":"서울특별시 은평구 응암로 356","lat":37.60274,"lng":126.922854,"type":"s1","typeShort":"신혼Ⅰ","verdict":"21.5평 신축, 1호 공급","count":1,"quota":3,"apps":73,"py":{"exclStr":"21.5평","suppStr":"29.8평","pinPy":"22평"},"rooms":"방2 · 거실","areaPts":15,"condPts":8,"oddsPts":2,"pricing":{"max":{"dep":"1억 263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"costSub":"최대전환 기준","nam":40,"dogok":72,"sum":112,"pros":["전용 21.5평 최대 · 25년 신축"],"cons":["단 1호(24.3:1) · 도곡 72분"],"units":{"gt80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"],"le80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"]},"media":{"photos":[{"src":"media/nok/photo_01.webp","cap":"건물 정면 외관"},{"src":"media/nok/photo_02.webp","cap":"건물 코너 외관"},{"src":"media/nok/photo_03.webp","cap":"거실 창호 전경"},{"src":"media/nok/photo_04.webp","cap":"주방 싱크대 정면"},{"src":"media/nok/photo_05.webp","cap":"주방·다용도실 전경"},{"src":"media/nok/photo_06.webp","cap":"침실 1 (발코니)"},{"src":"media/nok/photo_07.webp","cap":"침실 2 (붙박이장)"},{"src":"media/nok/photo_08.webp","cap":"욕실 (샤워부스)"}],"plans":[{"src":"media/nok/plan_01.webp","cap":"5층 평면도 (504호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603698"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603697"}]}},"transit":{"euljiro":{"time":"40분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"7분"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 직통 (31분)"},{"c":"end","b":"","d":"을지로입구역·광교 하차"}],"alt":"간선 707(녹번초 도보 3분)→광화문 환승 36분"},"dogok":{"time":"72분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"6분"},{"c":"l6","b":"6호선","d":"역촌역 (1분)"},{"c":"l3","b":"3호선","d":"불광역 환승 (44분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"간선 707·752→3호선(녹번→매봉) 67분"}},"geom":{"euljiro":{"duration":40,"steps":[{"kind":"bus","c":"bblue","label":"간선 702A·702B","from":"본서부병원","to":"을지로입구역.광교","pts":[[37.6006,126.9236],[37.6014,126.9278],[37.6006,126.9357],[37.5946,126.9406],[37.5919,126.9411],[37.5904,126.9423],[37.5838,126.9494],[37.5811,126.951],[37.5659,126.9664],[37.5659,126.9669],[37.5688,126.9699],[37.5702,126.9723],[37.5702,126.9821],[37.5697,126.9826]]}],"walks":[[[37.60274,126.92285],[37.6006,126.9236]],[[37.5697,126.9826],[37.57,126.98]]]},"dogok":{"duration":67,"steps":[{"kind":"subway","c":"l6","label":"6호선","from":"역촌","to":"불광","pts":[[37.6061,126.9228],[37.6074,126.9238],[37.609,126.9269],[37.611,126.9297]]},{"kind":"subway","c":"l3","label":"3호선","from":"불광","to":"도곡","pts":[[37.6101,126.9302],[37.605,126.9346],[37.6017,126.9353],[37.5996,126.9365],[37.5945,126.9407],[37.5922,126.9412],[37.591,126.9418],[37.5841,126.9492],[37.5809,126.9514],[37.5731,126.9594],[37.5727,126.962],[37.5744,126.9673],[37.5761,126.97],[37.5755,126.977],[37.5759,126.9803],[37.5756,126.983],[37.5774,126.9874],[37.5773,126.9893],[37.5762,126.9904],[37.571,126.9921],[37.563,126.9931],[37.5617,126.9939],[37.5601,126.997],[37.559,127.0031],[37.5591,127.0058],[37.5586,127.0073],[37.5575,127.0088],[37.5492,127.0153],[37.5467,127.0165],[37.543,127.0169],[37.5412,127.0176],[37.5306,127.025],[37.527,127.0284],[37.5199,127.0281],[37.5142,127.0142],[37.51,127.0054],[37.5089,127.0043],[37.5075,127.0039],[37.5015,127.0067],[37.5006,127.0082],[37.4994,127.0113],[37.4983,127.0126],[37.4873,127.0149],[37.4834,127.0173],[37.4826,127.0198],[37.486,127.0443],[37.4909,127.0553]]}],"walks":[[[37.60274,126.92285],[37.6061,126.9228]],[[37.611,126.9297],[37.6101,126.9302]],[[37.4909,127.0553],[37.49,127.05]]]}}}],"workplaces":{"euljiro":{"lat":37.57,"lng":126.98,"label":"을지로"},"dogok":{"lat":37.49,"lng":127.05,"label":"도곡"}}}</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('gz-data').textContent);
@@ -384,6 +406,11 @@ let resizeTimer = null;
 let mediaTab = 'photos';
 let mediaIdx = 0;
 let lbOpen = false;
+let routeFocus = 'both';
+const ROUTE_COLORS = {
+  l1: '#0052A4', l2: '#00A84D', l3: '#EF7C1C', l5: '#996CAC', l6: '#CD7C2F', l7: '#747F00',
+  sb: '#E09200', bblue: '#2563EB', bgreen: '#16A34A', bred: '#DC2626', bteal: '#0D9488', walk: '#64748b'
+};
 
 function scoreItem(c, iMode) {
   const sumPts = Math.max(2, Math.min(15, Math.round(15 - Math.max(0, c.sum - 62) * 0.24)));
@@ -439,11 +466,17 @@ function safeFitOpts(pts) {
 function getFitTargets(list) {
   const sel = list.find(x => x.id === selectedId);
   if (sel) {
-    return [
-      [sel.lat, sel.lng],
-      [WORK.euljiro.lat, WORK.euljiro.lng],
-      [WORK.dogok.lat, WORK.dogok.lng]
-    ];
+    const pts = [[sel.lat, sel.lng]];
+    const dirs = routeFocus === 'both' ? ['euljiro', 'dogok'] : [routeFocus];
+    for (const d of dirs) {
+      pts.push([WORK[d].lat, WORK[d].lng]);
+      const g = sel.geom && sel.geom[d];
+      if (g) {
+        for (const st of (g.steps || [])) for (const p of (st.pts || [])) pts.push(p);
+        for (const w of (g.walks || [])) for (const p of w) pts.push(p);
+      }
+    }
+    return pts;
   }
   return list.map(x => [x.lat, x.lng]).concat([
     [WORK.euljiro.lat, WORK.euljiro.lng],
@@ -532,26 +565,94 @@ function renderMap(list) {
 
   const sel = list.find(x => x.id === selectedId);
   if (sel) {
-    const routesDraw = [
-      { dest: WORK.euljiro, min: sel.nam, color: '#2563eb', name: '을지로' },
-      { dest: WORK.dogok, min: sel.dogok, color: '#059669', name: '도곡' }
-    ];
-    for (const r of routesDraw) {
-      L.polyline([[sel.lat, sel.lng], [r.dest.lat, r.dest.lng]], {
-        color: r.color, weight: 3, dashArray: '6 6', opacity: 0.85
-      }).addTo(lineLayer);
-      const midLat = (sel.lat + r.dest.lat) / 2;
-      const midLng = (sel.lng + r.dest.lng) / 2;
-      L.marker([midLat, midLng], {
-        interactive: false, zIndexOffset: 800,
-        icon: L.divIcon({
-          className: 'gz-pin-wrap',
-          html: `<div class="line-lbl">${r.name} ${r.min}분</div>`,
-          iconSize: [82, 22], iconAnchor: [41, 11]
-        })
-      }).addTo(lineLayer);
+    const meta = {
+      euljiro: { min: sel.nam, name: '을지로' },
+      dogok: { min: sel.dogok, name: '도곡' }
+    };
+    // Draw dimmed route first, then vivid route(s) on top
+    const drawOrder = routeFocus === 'both' ? ['euljiro', 'dogok'] : [routeFocus === 'euljiro' ? 'dogok' : 'euljiro', routeFocus];
+
+    for (const destKey of drawOrder) {
+      const isDim = routeFocus !== 'both' && routeFocus !== destKey;
+      const g = sel.geom && sel.geom[destKey];
+      const info = meta[destKey];
+      if (!g) continue;
+
+      for (const w of (g.walks || [])) {
+        L.polyline(w, {
+          color: ROUTE_COLORS.walk, weight: 3, dashArray: '4 6', opacity: isDim ? 0.12 : 0.85, interactive: false
+        }).addTo(lineLayer);
+      }
+
+      const steps = g.steps || [];
+      const seenStn = new Set();
+      let mainStep = steps[0];
+      for (let i = 0; i < steps.length; i++) {
+        const st = steps[i];
+        if (st.pts.length > (mainStep ? mainStep.pts.length : 0)) mainStep = st;
+        const col = ROUTE_COLORS[st.c] || '#2563eb';
+        if (!isDim) {
+          L.polyline(st.pts, {
+            color: '#ffffff', weight: 7.5, opacity: 0.88, lineCap: 'round', lineJoin: 'round', interactive: false
+          }).addTo(lineLayer);
+        }
+        L.polyline(st.pts, {
+          color: col, weight: isDim ? 3 : (routeFocus === destKey ? 5 : 4.5), opacity: isDim ? 0.16 : 0.95,
+          lineCap: 'round', lineJoin: 'round', interactive: false
+        }).addTo(lineLayer);
+
+        if (!isDim) {
+          const endPts = [st.pts[0], st.pts[st.pts.length - 1]];
+          for (const ep of endPts) {
+            L.circleMarker(ep, {
+              radius: 4.5, color: col, weight: 2.5, fillColor: '#ffffff', fillOpacity: 1, interactive: false
+            }).addTo(lineLayer);
+          }
+          if (routeFocus === destKey) {
+            const addStnLbl = (pt, text) => {
+              if (!text) return;
+              const k = `${pt[0].toFixed(3)},${pt[1].toFixed(3)}`;
+              if (seenStn.has(k)) return;
+              seenStn.add(k);
+              L.marker(pt, {
+                interactive: false, zIndexOffset: 820,
+                icon: L.divIcon({
+                  className: 'gz-pin-wrap',
+                  html: `<div class="stn-lbl">${text}</div>`,
+                  iconSize: [90, 20], iconAnchor: [45, 10]
+                })
+              }).addTo(lineLayer);
+            };
+            addStnLbl(st.pts[0], i > 0 ? `${st.from} 환승` : st.from);
+            if (i === steps.length - 1) addStnLbl(st.pts[st.pts.length - 1], st.to);
+          }
+        }
+      }
+
+      if (!isDim && mainStep && mainStep.pts.length) {
+        const midPt = mainStep.pts[Math.floor(mainStep.pts.length / 2)];
+        const badgeCol = ROUTE_COLORS[mainStep.c] || '#2563eb';
+        const isOn = routeFocus === destKey;
+        const lblMk = L.marker(midPt, {
+          interactive: true, zIndexOffset: 860,
+          icon: L.divIcon({
+            className: 'gz-pin-wrap',
+            html: `<div class="line-lbl ${isOn ? 'on' : ''}" style="border-color:${badgeCol}">${info.name} ${info.min}분</div>`,
+            iconSize: [86, 22], iconAnchor: [43, 11]
+          })
+        }).addTo(lineLayer);
+        lblMk.on('click', () => setRouteFocus(routeFocus === destKey ? 'both' : destKey));
+      }
     }
   }
+}
+
+function setRouteFocus(dest) {
+  routeFocus = dest;
+  const list = getVisible();
+  renderPanel(list);
+  renderMap(list);
+  refit(true);
 }
 
 function getActiveMedia(sel) {
@@ -560,18 +661,19 @@ function getActiveMedia(sel) {
   return { list, idx, cur: list[idx] || null };
 }
 
-function renderRouteBlock(destLabel, rt) {
+function renderRouteBlock(destKey, destLabel, rt) {
   const stepsHtml = rt.legs.map((lg, idx) => {
     const arrow = idx > 0 ? '<span class="rb-arrow">→</span>' : '';
     const badge = lg.b ? `<span class="rb-badge rc-${lg.c}">${lg.b}</span>` : '';
     return `${arrow}<span class="rb-step">${badge}<span class="rb-desc">${lg.d}</span></span>`;
   }).join('');
+  const isOn = routeFocus === destKey;
   return `
-    <div class="rb-item">
+    <button type="button" class="rb-item ${isOn ? 'on' : ''}" data-rf-row="${destKey}">
       <div class="rb-head"><span>${destLabel}</span><span class="rb-time">${rt.time}</span><span class="rb-xfer">${rt.xfer}</span></div>
       <div class="rb-steps">${stepsHtml}</div>
       <div class="rb-alt">대안: ${rt.alt}</div>
-    </div>`;
+    </button>`;
 }
 
 function renderMediaBoxHtml(sel) {
@@ -702,9 +804,16 @@ function renderPanel(list) {
       </div>
 
       <div class="route-box">
-        <div class="rb-title">🚇 가는 길</div>
-        ${renderRouteBlock('을지로', sel.transit.euljiro)}
-        ${renderRouteBlock('도곡', sel.transit.dogok)}
+        <div class="rb-top">
+          <div class="rb-title">🚇 가는 길</div>
+          <div class="rf-group">
+            <button type="button" class="rf-btn ${routeFocus === 'both' ? 'on' : ''}" data-rf="both">둘 다</button>
+            <button type="button" class="rf-btn ${routeFocus === 'euljiro' ? 'on' : ''}" data-rf="euljiro">을지로</button>
+            <button type="button" class="rf-btn ${routeFocus === 'dogok' ? 'on' : ''}" data-rf="dogok">도곡</button>
+          </div>
+        </div>
+        ${renderRouteBlock('euljiro', '을지로', sel.transit.euljiro)}
+        ${renderRouteBlock('dogok', '도곡', sel.transit.dogok)}
       </div>
 
       <div class="g2">
@@ -717,6 +826,7 @@ function renderPanel(list) {
         <div class="more-body">
           <div><b>공급 면적 · 호수:</b> 공급 ${sel.py.suppStr} · ${sel.count}호</div>
           <div><b>보증금 / 월세:</b> ${sel.sc.p.dep} / 월 ${sel.sc.p.rent}</div>
+          <div><b>월 부담 산식:</b> 월세 + 보증금 80% 대출(연 3.3%) · 관리비 별도</div>
           <div><b>호실:</b><ul>${unitsList.map(u => `<li>${u}</li>`).join('')}</ul></div>
           <div><b>점수:</b> 출퇴근 ${sel.sc.commute} · 집 ${sel.sc.spaceCond} · 비용 ${sel.sc.cost} · 경쟁 ${sel.sc.odds} · 소득 ${sel.sc.safety}</div>
           <div><b>공식 LH 자료:</b> <span class="pdf-links">${allPdfs.map(p => `<a href="${p.url}" target="_blank" rel="noopener">${p.label} ↗</a>`).join(' · ')}</span></div>
@@ -726,9 +836,19 @@ function renderPanel(list) {
   `;
 
   attachMediaHandlers(sel);
+  body.querySelectorAll('.rf-btn').forEach(btn => {
+    btn.addEventListener('click', () => setRouteFocus(btn.dataset.rf));
+  });
+  body.querySelectorAll('.rb-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.dataset.rfRow;
+      setRouteFocus(routeFocus === d ? 'both' : d);
+    });
+  });
 
   document.getElementById('back-list').addEventListener('click', () => {
     selectedId = null;
+    routeFocus = 'both';
     update(true);
   });
   syncLightbox(sel);
@@ -786,6 +906,7 @@ function selectComplex(id) {
     mediaTab = 'photos';
     mediaIdx = 0;
     lbOpen = false;
+    routeFocus = 'both';
   }
   selectedId = id;
   const list = getVisible();
@@ -813,9 +934,10 @@ document.querySelectorAll('#map-bar [data-tf]').forEach(btn => {
     typeFilter = btn.dataset.tf;
     if (selectedId && typeFilter !== 'all') {
       const hit = ITEMS.find(x => x.id === selectedId);
-      if (hit && hit.type !== typeFilter) selectedId = null;
+      if (hit && hit.type !== typeFilter) { selectedId = null; routeFocus = 'both'; }
     } else if (typeFilter === 'all') {
       selectedId = null;
+      routeFocus = 'both';
     }
     update(true);
   });
