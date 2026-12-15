@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta property="og:title" content="26-4차 LH 신혼 매입임대 6곳 비교 대시보드" />
+<meta property="og:description" content="답십리 · 응암 · 서초 DK · 장안 동트리움 · 세곡 투엠캐슬 · 녹번타워 평수·실질월·출퇴근·12.15 경쟁률 비교" />
+<meta property="og:type" content="website" />
+<title>26년 4차 LH 신혼 매입임대 6곳 비교 대시보드</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .app { display: flex; flex-direction: column; gap: 14px; }
+  :root {
+    --background: #ffffff;
+    --foreground: #171717;
+    --card: #f8fafc;
+    --card-foreground: #171717;
+    --primary: #111827;
+    --primary-foreground: #ffffff;
+    --muted: #f1f5f9;
+    --muted-foreground: #64748b;
+    --accent: #e2e8f0;
+    --accent-foreground: #0f172a;
+    --border: #e2e8f0;
+    --radius: 10px;
+    --chart-1: #2563eb;
+    --chart-2: #10b981;
+    --chart-3: #f59e0b;
+    --chart-4: #8b5cf6;
+    --chart-5: #ef4444;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0b0f17;
+      --foreground: #f1f5f9;
+      --card: #131a26;
+      --card-foreground: #f1f5f9;
+      --primary: #f8fafc;
+      --primary-foreground: #0f172a;
+      --muted: #1e293b;
+      --muted-foreground: #94a3b8;
+      --accent: #273449;
+      --accent-foreground: #f8fafc;
+      --border: #263245;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #a78bfa;
+      --chart-5: #f87171;
+    }
+  }
+  body { padding: 18px 14px 44px; }
+  .app { max-width: 1140px; margin: 0 auto; }
+  @media (max-width: 600px) {
+    body { padding: 12px 10px 36px; }
+    .rank-row { grid-template-columns: 34px 115px 1fr 56px; gap: 6px; padding: 6px; }
+    .nav-btn { padding: 6px 9px; font-size: 12px; }
+    .brand-title { font-size: 16px; }
+  }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border, #e5e7eb); padding-bottom: 12px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 4px; }
+  .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-title { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .chip {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--muted, #f3f4f6); color: var(--muted-foreground, #4b5563);
+  }
+  .chip-live { background: rgba(37,99,235,0.12); color: var(--chart-1, #2563eb); }
+  .nav-tabs { display: flex; gap: 4px; background: var(--muted, #f3f4f6); padding: 4px; border-radius: var(--radius, 8px); }
+  .nav-btn {
+    border: 0; background: transparent; color: var(--muted-foreground, #4b5563);
+    padding: 6px 12px; border-radius: calc(var(--radius, 8px) - 2px);
+    font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .nav-btn:hover { background: var(--accent, #e5e7eb); color: var(--accent-foreground, #111827); }
+  .nav-btn.on { background: var(--background, #ffffff); color: var(--foreground, #111827); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .nav-cnt {
+    background: var(--primary, #111827); color: var(--primary-foreground, #fff);
+    font-size: 10px; padding: 1px 5px; border-radius: 999px;
+  }
+
+  .filterbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--card, #f9fafb); border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 8px); padding: 12px 16px;
+  }
+  .f-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .f-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground, #6b7280); margin-right: 2px; }
+  .pill {
+    border: 1px solid var(--border, #d1d5db); background: var(--background, #ffffff);
+    color: var(--foreground, #374151); border-radius: var(--radius, 6px);
+    padding: 5px 10px; font-size: 11.8px; font-weight: 600; cursor: pointer;
+  }
+  .pill:hover { background: var(--accent, #f3f4f6); color: var(--accent-foreground, #111827); }
+  .pill.on {
+    background: var(--primary, #111827); color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #111827);
+  }
+
+  .panel {
+    background: var(--card, #f9fafb); color: var(--card-foreground, #171717);
+    border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius, 8px); padding: 16px;
+  }
+  .panel-title { font-size: 14px; font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .kpi {
+    background: var(--card, #f9fafb); border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 8px); padding: 16px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--muted-foreground, #6b7280); }
+  .kpi-val { font-size: 15.5px; font-weight: 800; line-height: 1.25; }
+  .kpi-sub { font-size: 11.2px; color: var(--muted-foreground, #6b7280); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; color: var(--muted-foreground, #6b7280); margin-bottom: 10px; }
+  .lg-item { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .c1 { background: var(--chart-1, #2563eb); }
+  .c2 { background: var(--chart-2, #10b981); }
+  .c3 { background: var(--chart-3, #f59e0b); }
+  .c4 { background: var(--chart-4, #8b5cf6); }
+  .c5 { background: var(--chart-5, #ef4444); }
+
+  .rank-list { display: flex; flex-direction: column; gap: 7px; }
+  .rank-row {
+    display: grid; grid-template-columns: 38px 150px 1fr 66px; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 6px; cursor: pointer; background: var(--background, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+  }
+  .rank-row:hover { background: var(--accent, #f3f4f6); color: var(--accent-foreground, #111); }
+  .rank-row.dimmed { opacity: 0.42; }
+  .r-num {
+    font-size: 11.5px; font-weight: 800; text-align: center;
+    background: var(--muted, #e5e7eb); color: var(--foreground, #111); border-radius: 5px; padding: 3px 0;
+  }
+  .r-num.top { background: var(--primary, #111827); color: var(--primary-foreground, #fff); }
+  .r-name { font-weight: 700; font-size: 12.2px; line-height: 1.25; }
+  .r-meta { font-size: 10.5px; color: var(--muted-foreground, #6b7280); font-weight: 400; }
+  .sbar { height: 13px; background: var(--muted, #e5e7eb); border-radius: 99px; overflow: hidden; display: flex; }
+  .sseg { height: 100%; }
+  .r-score { text-align: right; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .r-diff { font-size: 10.2px; font-weight: 600; color: var(--muted-foreground, #6b7280); display: block; }
+
+  .svg-wrap { background: var(--background, #ffffff); border: 1px solid var(--border, #e5e7eb); border-radius: 6px; padding: 8px; }
+  .svg-pt { cursor: pointer; }
+  .svg-pt:hover circle.main-dot { stroke-width: 3; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .lcard {
+    background: var(--card, #f9fafb); border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 8px); padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .lcard.dimmed { opacity: 0.45; }
+  .lc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .lc-title { font-size: 14.2px; font-weight: 800; margin: 0; }
+  .lc-sub { font-size: 11px; color: var(--muted-foreground, #6b7280); margin: 2px 0 0 0; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .b-rank { background: var(--primary, #111827); color: var(--primary-foreground, #fff); }
+  .b-s2 { background: var(--chart-1, #2563eb); color: #fff; }
+  .b-s1 { background: var(--chart-5, #ef4444); color: #fff; }
+
+  .hero-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: var(--background, #ffffff); border: 1px solid var(--border, #e5e7eb);
+    border-radius: 6px; padding: 10px;
+  }
+  .hm-lbl { font-size: 10.5px; color: var(--muted-foreground, #6b7280); font-weight: 600; }
+  .hm-val { font-size: 15px; font-weight: 800; margin-top: 1px; }
+  .hm-sub { font-size: 10.4px; color: var(--muted-foreground, #6b7280); }
+
+  .comm-box {
+    background: var(--background, #ffffff); border: 1px solid var(--border, #e5e7eb);
+    border-radius: 6px; padding: 9px 10px; font-size: 11.5px;
+  }
+  .track { height: 8px; background: var(--muted, #e5e7eb); border-radius: 99px; overflow: hidden; display: flex; margin: 5px 0; }
+  .t-nam { background: var(--chart-1, #2563eb); height: 100%; }
+  .t-dog { background: var(--chart-2, #10b981); height: 100%; }
+  .kv { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+  .bullets { margin: 0; padding-left: 15px; font-size: 11.3px; }
+  .bullets li { margin-bottom: 3px; }
+  .lc-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .btn-act {
+    flex: 1; padding: 7px 8px; border-radius: 6px; font-size: 11.8px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border, #d1d5db); background: var(--background, #ffffff); color: var(--foreground, #111827);
+  }
+  .btn-act:hover { background: var(--accent, #f3f4f6); color: var(--accent-foreground, #111827); }
+  .btn-act.primary { background: var(--primary, #111827); color: var(--primary-foreground, #fff); border-color: var(--primary, #111827); }
+  .btn-act.picked { background: rgba(37,99,235,0.12); color: var(--chart-1, #2563eb); border-color: var(--chart-1, #2563eb); }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border, #e5e7eb); border-radius: 6px; background: var(--background, #ffffff); }
+  table.cmp { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12px; }
+  table.cmp th, table.cmp td { padding: 9px 10px; border-bottom: 1px solid var(--border, #e5e7eb); border-right: 1px solid var(--border, #e5e7eb); vertical-align: top; text-align: left; }
+  table.cmp th { background: var(--card, #f9fafb); font-weight: 800; }
+  table.cmp td.row-hdr { font-weight: 700; width: 115px; background: var(--card, #f9fafb); color: var(--muted-foreground, #4b5563); }
+  table.cmp tr:last-child td { border-bottom: 0; }
+  table.cmp td:last-child, table.cmp th:last-child { border-right: 0; }
+  .best-cell { background: rgba(16,185,129,0.08); }
+
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+  .meter-row { display: grid; grid-template-columns: 88px 1fr 48px; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+  .mtrack { height: 9px; background: var(--muted, #e5e7eb); border-radius: 99px; overflow: hidden; }
+  .mfill { height: 100%; border-radius: 99px; }
+  .verdict-box {
+    background: var(--background, #ffffff); border-left: 4px solid var(--chart-1, #2563eb);
+    padding: 12px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+  }
+
+  .foot { font-size: 11px; color: var(--muted-foreground, #6b7280); border-top: 1px solid var(--border, #e5e7eb); padding-top: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-row">
+        <h1 class="brand-title">26-4차 신혼집 6곳 비교보드</h1>
+        <span class="chip chip-live">12.15 실시간 신청 반영</span>
+        <span class="chip">마감 12.16(수) 16:00</span>
+        <span class="chip">전용 평수 기준</span>
+      </div>
+    </div>
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="nav-btn on" data-tab="dash">대시보드</button>
+      <button class="nav-btn" data-tab="cmp">나란히 비교 <span class="nav-cnt" id="cmp-cnt">6</span></button>
+      <button class="nav-btn" data-tab="detail">단지 상세</button>
+    </div>
+  </div>
+
+  <div class="filterbar">
+    <div class="f-group" id="scen-toggles">
+      <span class="f-lbl">시나리오</span>
+      <button class="pill on" data-scen="real">현실 종합 (소득컷 반영)</button>
+      <button class="pill" data-scen="s1ok">신혼Ⅰ 통과 확정 시</button>
+      <button class="pill" data-scen="s2only">신혼Ⅱ만 보기</button>
+    </div>
+    <div class="f-group" id="inc-toggles">
+      <span class="f-lbl">신혼Ⅱ 기준</span>
+      <button class="pill on" data-inc="gt80">80% 초과 (보수)</button>
+      <button class="pill" data-inc="le80">80% 이하</button>
+    </div>
+  </div>
+
+  <section id="tab-dash" class="app">
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">
+          <span>100점 종합 순위</span>
+          <span class="r-meta">항목 클릭 시 단지 상세 이동</span>
+        </div>
+        <div class="legend">
+          <span class="lg-item"><i class="dot c1"></i>출퇴근 25</span>
+          <span class="lg-item"><i class="dot c2"></i>평수·후기 25</span>
+          <span class="lg-item"><i class="dot c3"></i>가성비 20</span>
+          <span class="lg-item"><i class="dot c4"></i>3순위률 20</span>
+          <span class="lg-item"><i class="dot c5"></i>소득안전 10</span>
+        </div>
+        <div class="rank-list" id="rank-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>출퇴근 시간 vs 전용 평수</span>
+          <span class="r-meta">왼쪽 위(짧고 넓음)가 이상적</span>
+        </div>
+        <div class="legend" style="margin-bottom:6px">
+          <span class="lg-item"><i class="dot c1"></i>신혼Ⅱ(소득 안전)</span>
+          <span class="lg-item"><i class="dot c5"></i>신혼Ⅰ(소득컷 주의)</span>
+          <span class="lg-item">● 원 크기 = 공급호수</span>
+        </div>
+        <div class="svg-wrap" id="scatter-wrap"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title" style="margin-bottom:8px">
+        <span>6개 단지 요약 카드</span>
+        <span class="r-meta">‘비교 담기’로 나란히 비교표 구성 · 모든 면적은 전용 평수(공급 평수 병기)</span>
+      </div>
+      <div class="cards-grid" id="cards-grid"></div>
+    </div>
+  </section>
+
+  <section id="tab-cmp" class="app hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>비교군 선택 (최대 6곳)</span>
+        <div class="f-group">
+          <button class="pill" data-preset="all">전체 6곳</button>
+          <button class="pill" data-preset="top3">현실 TOP 3</button>
+          <button class="pill" data-preset="s2">신혼Ⅱ 4곳</button>
+          <button class="pill" data-preset="ddm">동대문 2곳</button>
+          <button class="pill" data-preset="gangnam">강남·서초 2곳</button>
+        </div>
+      </div>
+      <div class="f-group" id="cmp-chips" style="margin-bottom:12px"></div>
+      <div class="tbl-wrap" id="cmp-table-wrap"></div>
+    </div>
+  </section>
+
+  <section id="tab-detail" class="app hidden">
+    <div class="panel">
+      <div class="f-group" id="detail-selector" style="margin-bottom:12px"></div>
+      <div id="detail-body"></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>채점 기준(100점):</b>
+    출퇴근 25[합산 15 + 최장편측균형 10] · 평수·후기 25[전용평수 15 + 컨디션·후기 10] · 가성비 20[실질월 = round(보증금×0.8×0.033÷12)+월세] · 3순위합격률 20[공급호수·12.15 경쟁률] · 소득안전성 10[신혼Ⅱ 10 / 신혼Ⅰ 2(통과시 10)] |
+    1평 = 3.3058㎡
+  </div>
+</div>
+
+<script id="d6-data" type="application/json">[{"id":"dap","shortName":"답십리 530-14","name":"답십리 530-14 (르텐바이트리마제)","gu":"동대문구 답십리동","addr":"서울특별시 동대문구 황물로 150","built":"2025.08 준공 신축 오피스텔","type":"s2","typeLabel":"신혼Ⅱ 전세형","incomeNote":"소득 컷 안전 (외벌이 130% / 맞벌이 200%)","count":8,"quota":24,"apps1215":169,"apps1214":null,"py":{"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","exclMinPy":16.9,"exclMaxPy":17.0,"repPy":16.9},"roomsDesc":"방 2 · 욕실 2 (2025.08 신축)","areaPts":14,"condPts":7,"oddsPts":10,"oddsText":"중상 (8호 · 예비 24명 · 12.15 169건 7.0:1)","pricing":{"le80":{"dep":"26,931~28,434만","rent":"39~41만","realMin":98,"realMax":103,"realMed":99},"gt80":{"dep":"30,778~32,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"mgmt":"공용 약 15만 (총 20만+ 추정)","parking":"주차 195대 · 승강기 4대","subway":"5호선 답십리역 도보 2~4분 초역세권","nam":25,"dogok":42,"sum":67,"namRoute":"5호선→2호선 을지로 25분","dogokRoute":"5호선→왕십리 수인분당선 도곡 42분","unitsTable":["1403호 (14층 · B타입): 전용 17.0평 (공급 25.0평) · 80%↑ 보증 3억2,496만/월 45.5만(실질 117만)","201호 (2층 · B1타입): 전용 17.0평 (공급 25.0평) · 80%↑ 실질 111만","209·210·211·309·310·410호 (2~4층 · C타입 6호): 전용 16.9평 (공급 24.9평) · 26-2차 미계약 이력 · 실질 111~112만"],"pros":["답십리역 도보 2~4분 초역세권 · 출퇴근 합 67분(을 25분/도 42분) + 전용 16.9~17.0평 2R·2욕실","2025.08 신축(주차 195대·승강기 4대) + 8호 중 7.0:1이라 3순위 계약권 진입 사례 다수"],"cons":["80% 초과 실질 111~117만(보증 3.1~3.2억)+관리비 20만+ → 총주거비 130만대 부담","8호 중 6호가 26-2차 미계약 2~4층 C타입(앞 오피스텔 막힘·고압전선뷰·세탁실 13kg 소형 제한)"],"verdict":"총주거비 월 130만대(보증 3.1~3.2억)만 감당되면 입지·평수·신축·합격률 4박자 균형 1위. 앞순번이면 1403호, 저층 C타입만 남으면 실물 확인 후 결정 권장."},{"id":"mig","shortName":"응암 마하나임","name":"은평 응암 미가 마하나임","gu":"은평구 응암동","addr":"서울특별시 은평구 응암로 222","built":"2026.05 준공 (첫입주)","type":"s2","typeLabel":"신혼Ⅱ 전세형","incomeNote":"소득 컷 안전 (외벌이 130% / 맞벌이 200%)","count":72,"quota":180,"apps1215":672,"apps1214":null,"py":{"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","exclMinPy":15.2,"exclMaxPy":22.8,"repPy":15.9},"roomsDesc":"전 세대 방 3 · 욕실 2","areaPts":14,"condPts":9,"oddsPts":19,"oddsText":"최상 (72호 · 예비 180명 · 3.7:1)","pricing":{"le80":{"dep":"21,280~25,592만","rent":"27~32만","realMin":73,"realMax":88,"realMed":85},"gt80":{"dep":"24,320~29,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"mgmt":"첫입주 (미공개, 신축 공동관리비)","parking":"신축 기계식·자주식 혼합 (첫입주)","subway":"6호선 새절역 도보 8분 · 집 앞 버스 1분","nam":42,"dogok":70,"sum":112,"namRoute":"버스·3/6호선 39~42분 (불광·연신내 환승)","dogokRoute":"버스+3호선 도곡 직결 70분 (왕복 2시간 20분+)","unitsTable":["3~5층 오피스텔 12호: 전용 21.7~22.8평 (공급 27.2~28.6평) · 80%↑ 실질 83~88만","6~20층 아파트 60호: 전용 15.2~15.9평 (공급 19.4~20.0평) · 80%↑ 실질 93~100만"],"pros":["2026년 5월 준공 첫입주 3룸·2욕실 + 6명 중 유일한 현실 합격권(3.7:1)","오피스텔 3~5층(전용 21.7~22.8평)이 아파트보다 넓고 실질 월부담(83~88만)도 더 저렴","신혼Ⅱ라 외벌이 130%·맞벌이 200% 기준이라 소득 컷 부담 없이 자격 안전"],"cons":["도곡 편도 70분(왕복 2시간 20분+) 출퇴근 체력 소모가 가장 큼","80% 초과 기준 중앙값 실질 96만(83~100만) + 첫입주라 실거주 후기 미검증"],"verdict":"답십리 월 130만대 총지출이 부담되거나 확실한 합격을 원할 때 최고 카드 (단, 도곡 편도 70분 출퇴근 감수 전제)."},{"id":"dk","shortName":"서초 DK밸리뷰","name":"서초 DK밸리뷰시티","gu":"서초구 서초동","addr":"서울특별시 서초구 반포대로14길 14","built":"2019.12 준공 (81세대)","type":"s2","typeLabel":"신혼Ⅱ 전세형","incomeNote":"소득 컷 안전 (외벌이 130% / 맞벌이 200%)","count":2,"quota":6,"apps1215":65,"apps1214":33,"py":{"exclStr":"11.4평","suppStr":"15.7평","exclMinPy":11.4,"exclMaxPy":11.4,"repPy":11.4},"roomsDesc":"방 2 · 욕실 1 (원룸급 주방)","areaPts":6,"condPts":5,"oddsPts":6,"oddsText":"중하 (2호 · 소형 회피 수혜 있으나 10.8:1)","pricing":{"le80":{"dep":"16,937~17,319만","rent":"22~23만","realMin":60,"realMax":61,"realMed":60},"gt80":{"dep":"19,356~19,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"mgmt":"약 8~13만원+","parking":"기계식+필로티 63대 (SUV·대형·전기차 제약)","subway":"3호선 남부터미널역 도보 5~8분 · 2호선 서초/교대 10분대","nam":41,"dogok":25,"sum":66,"namRoute":"남부터미널 3호선→종로3가 1호선 종각 41분","dogokRoute":"남부터미널 3호선→도곡역 무환승 25분","unitsTable":["102동 2동204호 (2층 · 오피): 전용 11.4평 (공급 15.7평) · 80%↑ 실질 68만","102동 2동404호 (4층 · 오피): 전용 11.4평 (공급 15.7평) · 80%↑ 실질 69만"],"pros":["양쪽 출퇴근 합 66분 압도적 1위 (도곡 25분 무환승 · 을지로 41분)","서초·강남권에서 실질 60~69만원 + 풀옵션·층간소음·분리수거 양호 평","신혼Ⅱ 소득 안전 + 소형(11.4평)이라 다자녀 1·2순위 회피 여지"],"cons":["전용 11.4평으로 신혼 2인 살림엔 좁고 주방이 원룸 크기 수준","당근·집품 후기상 102동 2·4층 일조 가림(동간거리 매우 좁음)·먼지다듬이·마감 들뜸","기계식 주차(63대) 협소 및 주변 골목 담배·유흥·공사 소음 민원"],"verdict":"‘11평대 협소함만 감수하면 출퇴근 66분 + 월 68~69만’ 최강. 2호라 1·2순위 마감 시 락인 없이 다음 차수 재도전 가능."},{"id":"dong","shortName":"장안 동트리움","name":"장안동 동트리움","gu":"동대문구 장안동","addr":"서울특별시 동대문구 한천로 204 / 208","built":"2022 준공 신축급","type":"s1","typeLabel":"신혼Ⅰ (소득컷 주의)","incomeNote":"외벌이 80%(469.3만) 이하 컷 주의","count":2,"quota":6,"apps1215":51,"apps1214":23,"py":{"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","exclMinPy":18.0,"exclMaxPy":18.1,"repPy":18.0},"roomsDesc":"방 2 · 거실 · 욕실 1 (B동 베란다 없음)","areaPts":14,"condPts":6,"oddsPts":7,"oddsText":"중하 (2호 · 어제 23→오늘 51건 8.5:1)","pricing":{"base":{"dep":"2,595~2,647만","rent":"51~52만","realMin":57,"realMax":58},"max":{"dep":"8,745~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"mgmt":"별도 (지상·필로티 주차 여유)","parking":"주차장 넓은 편 (차량 보유 시 유리)","subway":"지하철 비역세권 (한천로 버스정류장 도보 1분 → 전철 환승)","nam":41,"dogok":51,"sum":92,"namRoute":"2230번 버스→청량리 1호선 종각 41분 (환승 1회)","dogokRoute":"2013번 버스→왕십리 수인분당선 도곡 51분 (환승 1회)","unitsTable":["B동 703호 (7층 · 다세대 · 한천로 204): 전용 18.1평 (공급 20.2평) · 최대전환 41만","A동 407호 (4층 · 오피 · 한천로 208): 전용 18.0평 (공급 21.1평) · 최대전환 40만"],"pros":["소득 컷만 넘기면 전용 18.0~18.1평 신축급 2R이 최대전환 실질 40~41만 (가성비 압도)","시스템 에어컨(거실·안방) + 방별 보일러 + 넓은 주차장 + 시세 40% 초저비용"],"cons":["신혼Ⅰ 외벌이 80% 컷(469.3만) 초과 시 부적격 탈락 위험","지하철 비역세권(양쪽 모두 버스 환승 41/51분) + 주차장/환풍구 담배냄새 민원 반복"],"verdict":"신혼Ⅰ 외벌이 80% 컷(469.3만 이하) 통과가 확실할 때만 추천(통과 시 72점 1위)."},{"id":"seg","shortName":"세곡 강남투엠캐슬","name":"강남 세곡동 강남투엠캐슬","gu":"강남구 세곡동","addr":"서울특별시 강남구 헌릉로569길 3","built":"2019.07 준공 (84세대 오피스텔)","type":"s2","typeLabel":"신혼Ⅱ 전세형","incomeNote":"소득 컷 안전 (외벌이 130% / 맞벌이 200%)","count":3,"quota":9,"apps1215":164,"apps1214":null,"py":{"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","exclMinPy":16.9,"exclMaxPy":20.3,"repPy":17.8},"roomsDesc":"방 2 · 넓은 거실(우물천장·ㄷ주방) · 욕실 1","areaPts":14,"condPts":6,"oddsPts":7,"oddsText":"빡셈 (3호 · 예비 9명 · 12.15 164건 18.2:1)","pricing":{"le80":{"dep":"19,166~19,643만","rent":"25~26만","realMin":67,"realMax":69,"realMed":69},"gt80":{"dep":"21,904~22,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"mgmt":"평균 약 30만원 (공용 19~23평 반영!)","parking":"67~76대 (세대당 ~0.8대·1대 가능, 주차매너 민원 일부)","subway":"지하철 비역세권 (은곡마을 버스 3분 / 수서역 마을버스 12~16분)","nam":53,"dogok":49,"sum":102,"namRoute":"광역 9200번 직행 53분(우리은행종로 · 단 입석금지) / 전철 환승 시 65~69분","dogokRoute":"강남06/06-2 마을버스→수서역 3·분당선 40~49분","unitsTable":["505호 (5층 · 오피): 전용 20.3평 (공급 43.0평) · 80%↑ 보증 22,263만/월 29만(실질 78만)","506호 (5층 · 오피): 전용 17.8평 (공급 37.9평) · 80%↑ 보증 21,904만/월 28만(실질 76만)","810호 (8층 · 오피): 전용 16.9평 (공급 35.9평) · 80%↑ 보증 22,449만/월 29만(실질 78만)"],"pros":["전용 16.9~20.3평 여유로운 2R(우물천장·ㄷ아일랜드 주방) + 당근 5년 거주자 단열·환기·세곡천 산책 호평","신혼Ⅱ 소득 컷 안전 + 세곡동 마트(에브리데이·노브랜드)·공원 인프라·조용한 주거지(집품 3.9)"],"cons":["오피스텔 공용면적(19~23평)이 커서 평균 관리비 약 30만원 → 80%↑ 기준 실총주거비 월 106~108만대","지하철 비역세권(9200 광역버스 입석금지로 출퇴근 승차 난이도·마을버스 배차 간격) + 항공기 소음/1층 흡연 민원","12.15 이미 164건(18.2:1) 몰려 3순위 경쟁이 답십리(7.0:1)·응암(3.7:1)보다 빡셈"],"verdict":"집 자체 평수(17~20평)와 조용한 강남 세곡 환경은 뛰어나나, 관리비 ~30만원+9200 입석금지+18.2:1 경쟁률 탓에 자차 위주가 아니면 답십리/응암/DK 대비 순위가 밀립니다."},{"id":"nok","shortName":"은평 녹번타워","name":"은평 녹번 녹번타워","gu":"은평구 녹번동","addr":"서울특별시 은평구 응암로 356","built":"2025.02 준공 신축","type":"s1","typeLabel":"신혼Ⅰ (소득컷 주의)","incomeNote":"외벌이 80%(469.3만) 이하 컷 주의","count":1,"quota":3,"apps1215":73,"apps1214":36,"py":{"exclStr":"21.5평","suppStr":"29.8평","exclMinPy":21.5,"exclMaxPy":21.5,"repPy":21.5},"roomsDesc":"방 2 · 거실 · 욕실 1","areaPts":15,"condPts":8,"oddsPts":2,"oddsText":"극희박 (1호 · 73건 폭주 24.3:1)","pricing":{"base":{"dep":"3,343만","rent":"58만","realMin":65,"realMax":65},"max":{"dep":"10,263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"mgmt":"오피스텔 관리비 별도","parking":"신축 오피스텔 주차","subway":"6호선 역촌역 도보 4분 (3호선 녹번역은 도보 20분)","nam":40,"dogok":72,"sum":112,"namRoute":"간선버스 직통 36~40분 (을지로/종각)","dogokRoute":"버스+3호선 도곡 67~72분","unitsTable":["504호 (5층 · 오피): 전용 21.5평 (공급 29.8평) · 최대전환 보증 1억263만/월 23.1만(실질 46만)"],"pros":["6곳 중 단일 호실 최대 면적(전용 21.5평 · 공급 29.8평) + 2025년 신축","최대전환 실질 46만원으로 넓이 대비 월세 가성비 최상 + 을지로 간선버스 36~40분"],"cons":["단 1호(예비 3명)에 12.15 73건(24.3:1) 폭주 → 1·2순위 유자녀에서 마감 유력","도곡 편도 72분으로 멀고 신혼Ⅰ 소득컷 리스크 + 심야 골목·작은방 수납 아담 후기"],"verdict":"집 자체 스펙(21.5평·46만)은 훌륭하지만 1호 24.3:1 경쟁률 + 소득컷 + 도곡 72분 삼중고로 이번 4차 실전 픽으론 비추."}]</script>
+<script>
+const CARDS = JSON.parse(document.getElementById('d6-data').textContent);
+let activeTab = 'dash';
+let scen = 'real';
+let incMode = 'gt80';
+let cmpIds = ['dap', 'mig', 'dk', 'dong', 'seg', 'nok'];
+let detailId = 'dap';
+
+function scoreCard(c, sMode, iMode) {
+  const sumPts = Math.max(2, Math.min(15, Math.round(15 - Math.max(0, c.sum - 62) * 0.24)));
+  const worst = Math.max(c.nam, c.dogok);
+  const balPts = worst <= 40 ? 10 : worst <= 45 ? 9 : worst <= 52 ? 7 : worst <= 60 ? 5 : worst <= 70 ? 2 : 1;
+  const commute = sumPts + balPts;
+  const spaceCond = c.areaPts + c.condPts;
+  const p = c.type === 's2' ? c.pricing[iMode] : c.pricing.max;
+  const med = p.realMed;
+  const cost = med <= 45 ? 20 : med <= 55 ? 18 : med <= 65 ? 16 : med <= 75 ? 14 : med <= 85 ? 11 : med <= 95 ? 9 : med <= 105 ? 7 : 4;
+  const odds = c.oddsPts;
+  const safety = (c.type === 's2' || sMode === 's1ok') ? 10 : 2;
+  return { commute, sumPts, balPts, spaceCond, cost, odds, safety, total: commute + spaceCond + cost + odds + safety, p };
+}
+
+function enrichCards() {
+  const list = CARDS.map(c => {
+    const sc = scoreCard(c, scen, incMode);
+    const scReal = scoreCard(c, 'real', incMode);
+    const scOk = scoreCard(c, 's1ok', incMode);
+    const hiddenByS2 = (scen === 's2only' && c.type === 's1');
+    return { ...c, sc, scReal, scOk, hiddenByS2 };
+  });
+  list.sort((a, b) => {
+    if (a.hiddenByS2 !== b.hiddenByS2) return a.hiddenByS2 ? 1 : -1;
+    if (b.sc.total !== a.sc.total) return b.sc.total - a.sc.total;
+    return b.count - a.count;
+  });
+  return list;
+}
+
+function realTxt(p) {
+  return p.realMin === p.realMax ? `${p.realMin}만` : `${p.realMin}~${p.realMax}만`;
+}
+
+function renderScatter(list) {
+  const W = 460, H = 260;
+  const padL = 42, padR = 16, padT = 16, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xMap = m => padL + ((m - 58) / (122 - 58)) * pw;
+  const yMap = py => padT + ph - ((py - 9) / (24.5 - 9)) * ph;
+
+  const labelCfg = {
+    dk:   { dx: 11,  dy: 4,   anc: 'start' },
+    dap:  { dx: 13,  dy: 14,  anc: 'start' },
+    dong: { dx: -12, dy: 4,   anc: 'end' },
+    seg:  { dx: 0,   dy: -18, anc: 'middle' },
+    nok:  { dx: -11, dy: 4,   anc: 'end' },
+    mig:  { dx: -18, dy: 12,  anc: 'end' }
+  };
+
+  const xTicks = [65, 80, 95, 110];
+  const yTicks = [11, 15, 18, 22];
+
+  const migRangeTop = yMap(22.8);
+  const migRangeBot = yMap(15.2);
+  const migX = xMap(112);
+
+  const segRangeTop = yMap(20.3);
+  const segRangeBot = yMap(16.9);
+  const segX = xMap(102);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" aria-label="출퇴근 vs 전용평수 분포">`;
+  svg += `<rect x="${padL}" y="${padT}" width="${xMap(95)-padL}" height="${yMap(15)-padT}" fill="rgba(16,185,129,0.08)" />`;
+  svg += `<text x="${padL+6}" y="${padT+13}" font-size="10" font-weight="700" fill="var(--chart-2, #10b981)">이상적 존 (합95분↓ · 15평↑)</text>`;
+
+  for (const x of xTicks) {
+    const px = xMap(x);
+    svg += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT+ph}" stroke="var(--border, #e5e7eb)" stroke-dasharray="3 3" />`;
+    svg += `<text x="${px}" y="${H-16}" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #6b7280)">${x}분</text>`;
+  }
+  for (const y of yTicks) {
+    const py = yMap(y);
+    svg += `<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="var(--border, #e5e7eb)" stroke-dasharray="3 3" />`;
+    svg += `<text x="${padL-6}" y="${py+3}" text-anchor="end" font-size="10" fill="var(--muted-foreground, #6b7280)">${y}평</text>`;
+  }
+  svg += `<line x1="${padL}" y1="${padT+ph}" x2="${W-padR}" y2="${padT+ph}" stroke="var(--border, #d1d5db)" />`;
+  svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+ph}" stroke="var(--border, #d1d5db)" />`;
+  svg += `<text x="${(padL+W-padR)/2}" y="${H-3}" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #6b7280)">양쪽 출퇴근 편도 합 (분 · 왼쪽일수록 가까움)</text>`;
+
+  svg += `<line x1="${migX}" y1="${migRangeTop}" x2="${migX}" y2="${migRangeBot}" stroke="var(--chart-1, #2563eb)" stroke-width="2" stroke-dasharray="3 2" opacity="0.55" />`;
+  svg += `<circle cx="${migX}" cy="${migRangeTop}" r="3" fill="var(--chart-1, #2563eb)" opacity="0.7" />`;
+  svg += `<text x="${migX-7}" y="${migRangeTop+3}" text-anchor="end" font-size="9.5" fill="var(--chart-1, #2563eb)">오피 ~22.8평</text>`;
+
+  svg += `<line x1="${segX}" y1="${segRangeTop}" x2="${segX}" y2="${segRangeBot}" stroke="var(--chart-1, #2563eb)" stroke-width="2" stroke-dasharray="2 2" opacity="0.5" />`;
+
+  for (const c of list) {
+    const cx = xMap(c.sum);
+    const cy = yMap(c.py.repPy);
+    const r = c.count >= 20 ? 14 : c.count >= 8 ? 11 : c.count >= 3 ? 9 : c.count >= 2 ? 7.5 : 6.5;
+    const fill = c.type === 's2' ? 'var(--chart-1, #2563eb)' : 'var(--chart-5, #ef4444)';
+    const op = c.hiddenByS2 ? '0.28' : '0.88';
+    const lc = labelCfg[c.id];
+    svg += `<g class="svg-pt" data-open="${c.id}" opacity="${op}">`;
+    svg += `<circle class="main-dot" cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="var(--background, #fff)" stroke-width="1.8" />`;
+    svg += `<text x="${cx+lc.dx}" y="${cy+lc.dy}" text-anchor="${lc.anc}" font-size="10.5" font-weight="700" fill="var(--foreground, #171717)">${c.shortName} (${c.py.exclStr})</text>`;
+    svg += `</g>`;
+  }
+  svg += `</svg>`;
+  document.getElementById('scatter-wrap').innerHTML = svg;
+  document.querySelectorAll('.svg-pt').forEach(el => {
+    el.addEventListener('click', () => openDetail(el.dataset.open));
+  });
+}
+
+function renderDash(list) {
+  const active = list.filter(x => !x.hiddenByS2);
+  const winner = active[0];
+  const winTag = active.filter(x => x.sc.total === winner.sc.total).map(x => x.shortName).join('·');
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi">
+      <span class="kpi-lbl">선택 시나리오 1위</span>
+      <span class="kpi-val">${winTag}</span>
+      <span class="kpi-sub">${winner.sc.total}점 / 100 · 전용 ${winner.py.exclStr}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-lbl">최대 전용 평수</span>
+      <span class="kpi-val">응암 오피 22.8평 · 녹번 21.5평</span>
+      <span class="kpi-sub">투엠 16.9~20.3평 / 동트리움 18.0평 / 답십리 16.9평</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-lbl">최단 출퇴근 합</span>
+      <span class="kpi-val">서초 DK 66분 · 답십리 67분</span>
+      <span class="kpi-sub">답십리(을 25분·도 42분) / DK(을 41분·도 25분)</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-lbl">3순위 현실 확률 (12.15)</span>
+      <span class="kpi-val">응암 3.7:1 · 답십리 7.0:1</span>
+      <span class="kpi-sub">응암 72호(672건) / 답십리 8호(169건)</span>
+    </div>
+  `;
+
+  document.getElementById('rank-list').innerHTML = list.map((c, i) => {
+    const rank = c.hiddenByS2 ? '제외' : `${i + 1}위`;
+    const isTop = !c.hiddenByS2 && i === 0;
+    const ratio = (c.apps1215 / c.quota).toFixed(1);
+    const altNote = c.type === 's1'
+      ? (scen === 's1ok' ? `현실 ${c.scReal.total}` : `통과시 ${c.scOk.total}`)
+      : `${ratio}:1`;
+    return `
+      <div class="rank-row ${c.hiddenByS2 ? 'dimmed' : ''}" data-open="${c.id}">
+        <div class="r-num ${isTop ? 'top' : ''}">${rank}</div>
+        <div class="r-name">${c.shortName}<div class="r-meta">${c.py.exclStr} · ${c.count}호</div></div>
+        <div class="sbar">
+          <div class="sseg c1" style="width:${c.sc.commute}%"></div>
+          <div class="sseg c2" style="width:${c.sc.spaceCond}%"></div>
+          <div class="sseg c3" style="width:${c.sc.cost}%"></div>
+          <div class="sseg c4" style="width:${c.sc.odds}%"></div>
+          <div class="sseg c5" style="width:${c.sc.safety}%"></div>
+        </div>
+        <div class="r-score">${c.sc.total}<span class="r-diff">${altNote}</span></div>
+      </div>
+    `;
+  }).join('');
+  document.querySelectorAll('#rank-list .rank-row').forEach(el => {
+    el.addEventListener('click', () => openDetail(el.dataset.open));
+  });
+
+  renderScatter(list);
+
+  document.getElementById('cards-grid').innerHTML = list.map((c, i) => {
+    const ratio = (c.apps1215 / c.quota).toFixed(1);
+    const picked = cmpIds.includes(c.id);
+    const wNam = Math.round(c.nam * 100 / 120);
+    const wDog = Math.round(c.dogok * 100 / 120);
+    return `
+      <div class="lcard ${c.hiddenByS2 ? 'dimmed' : ''}">
+        <div class="lc-top">
+          <div>
+            <h3 class="lc-title">${c.name}</h3>
+            <p class="lc-sub">${c.gu} · ${c.built}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+            <span class="badge b-rank">${c.hiddenByS2 ? '제외' : `${i+1}위 · ${c.sc.total}점`}</span>
+            <span class="badge ${c.type === 's2' ? 'b-s2' : 'b-s1'}">${c.typeLabel}</span>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div>
+            <div class="hm-lbl">전용 평수</div>
+            <div class="hm-val">${c.py.exclStr}</div>
+            <div class="hm-sub">공급 ${c.py.suppStr} · ${c.roomsDesc.split('(')[0].trim()}</div>
+          </div>
+          <div>
+            <div class="hm-lbl">실질 월지출</div>
+            <div class="hm-val">${realTxt(c.sc.p)}/월</div>
+            <div class="hm-sub">${c.count}호 · 12.15 ${c.apps1215}건(${ratio}:1)</div>
+          </div>
+        </div>
+
+        <div class="comm-box">
+          <div class="kv"><span>출퇴근 합계</span><b>${c.sum}분</b></div>
+          <div class="track"><div class="t-nam" style="width:${wNam}%"></div><div class="t-dog" style="width:${wDog}%"></div></div>
+          <div class="kv"><span>을지로 ${c.nam}분</span><span>도곡 ${c.dogok}분</span></div>
+        </div>
+
+        <ul class="bullets">
+          <li><b>장:</b> ${c.pros[0]}</li>
+          <li><b>약:</b> ${c.cons[0]}</li>
+        </ul>
+
+        <div class="lc-actions">
+          <button class="btn-act primary" data-open="${c.id}">상세 보기</button>
+          <button class="btn-act ${picked ? 'picked' : ''}" data-pick="${c.id}">${picked ? '✓ 비교담김' : '+ 비교담기'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('#cards-grid [data-open]').forEach(b => {
+    b.addEventListener('click', () => openDetail(b.dataset.open));
+  });
+  document.querySelectorAll('#cards-grid [data-pick]').forEach(b => {
+    b.addEventListener('click', () => toggleCompare(b.dataset.pick));
+  });
+}
+
+function renderCompare(list) {
+  document.getElementById('cmp-chips').innerHTML = list.map(c => {
+    const on = cmpIds.includes(c.id);
+    return `<button class="pill ${on ? 'on' : ''}" data-cmp-id="${c.id}">${on ? '✓ ' : ''}${c.shortName} (${c.sc.total}점)</button>`;
+  }).join('');
+  document.querySelectorAll('#cmp-chips [data-cmp-id]').forEach(b => {
+    b.addEventListener('click', () => toggleCompare(b.dataset.cmpId));
+  });
+
+  const sel = list.filter(c => cmpIds.includes(c.id));
+  if (!sel.length) {
+    document.getElementById('cmp-table-wrap').innerHTML = '<div style="padding:20px;text-align:center">위에서 비교할 단지를 1개 이상 선택하세요.</div>';
+    return;
+  }
+
+  const bestScore = Math.max(...sel.map(x => x.sc.total));
+  const bestPy = Math.max(...sel.map(x => x.py.exclMaxPy));
+  const bestSum = Math.min(...sel.map(x => x.sum));
+  const bestCost = Math.min(...sel.map(x => x.sc.p.realMed));
+  const bestRatio = Math.min(...sel.map(x => x.apps1215 / x.quota));
+
+  const ths = sel.map(c => `<th>${c.name}<div class="r-meta">${c.typeLabel} · ${c.gu}</div></th>`).join('');
+  const row = (lbl, fn) => `<tr><td class="row-hdr">${lbl}</td>${sel.map(fn).join('')}</tr>`;
+
+  document.getElementById('cmp-table-wrap').innerHTML = `
+    <table class="cmp">
+      <thead><tr><th>비교 항목</th>${ths}</tr></thead>
+      <tbody>
+        ${row('종합 점수', c => `<td class="${c.sc.total===bestScore?'best-cell':''}"><b>${c.sc.total} / 100점</b><div class="r-meta">출${c.sc.commute} 집${c.sc.spaceCond} 비${c.sc.cost} 합${c.sc.odds} 소${c.sc.safety}</div></td>`)}
+        ${row('전용 평수', c => `<td class="${c.py.exclMaxPy===bestPy?'best-cell':''}"><b>${c.py.exclStr}</b><div class="r-meta">공급 ${c.py.suppStr}</div></td>`)}
+        ${row('방 · 욕실', c => `<td>${c.roomsDesc}</td>`)}
+        ${row('12.15 경쟁률', c => {
+          const r = c.apps1215 / c.quota;
+          return `<td class="${r===bestRatio?'best-cell':''}"><b>${r.toFixed(1)} : 1</b><div class="r-meta">${c.count}호(예비 ${c.quota}) / 신청 ${c.apps1215}건</div></td>`;
+        })}
+        ${row('실질 월지출', c => `<td class="${c.sc.p.realMed===bestCost?'best-cell':''}"><b>${realTxt(c.sc.p)}/월</b><div class="r-meta">보증 ${c.sc.p.dep} / 월 ${c.sc.p.rent}<br>관리비: ${c.mgmt}</div></td>`)}
+        ${row('출퇴근 시간', c => `<td class="${c.sum===bestSum?'best-cell':''}"><b>합 ${c.sum}분</b><div class="r-meta">을지로 ${c.nam}분 · 도곡 ${c.dogok}분</div></td>`)}
+        ${row('역세권 · 주차', c => `<td><div>${c.subway}</div><div class="r-meta">${c.parking}</div></td>`)}
+        ${row('소득 컷 안전성', c => `<td><b>${c.type==='s2'?'안전 (신혼Ⅱ)':'주의 (80% 469.3만)'}</b><div class="r-meta">${c.incomeNote}</div></td>`)}
+        ${row('핵심 장점', c => `<td>${c.pros.slice(0,2).map(x=>`• ${x}`).join('<br>')}</td>`)}
+        ${row('핵심 약점', c => `<td>${c.cons.slice(0,2).map(x=>`• ${x}`).join('<br>')}</td>`)}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderDetail(list) {
+  document.getElementById('detail-selector').innerHTML = list.map(c => `
+    <button class="pill ${c.id === detailId ? 'on' : ''}" data-det-id="${c.id}">${c.shortName} (${c.py.exclStr} · ${c.sc.total}점)</button>
+  `).join('');
+  document.querySelectorAll('#detail-selector [data-det-id]').forEach(b => {
+    b.addEventListener('click', () => { detailId = b.dataset.detId; render(); });
+  });
+
+  const c = list.find(x => x.id === detailId) || list[0];
+  const ratio = (c.apps1215 / c.quota).toFixed(1);
+  const meters = [
+    ['출퇴근(25)', c.sc.commute, 25, 'c1'],
+    ['평수·후기(25)', c.sc.spaceCond, 25, 'c2'],
+    ['가성비(20)', c.sc.cost, 20, 'c3'],
+    ['3순위률(20)', c.sc.odds, 20, 'c4'],
+    ['소득안전(10)', c.sc.safety, 10, 'c5'],
+  ];
+
+  document.getElementById('detail-body').innerHTML = `
+    <div class="lc-top" style="margin-bottom:10px">
+      <div>
+        <h2 style="margin:0;font-size:17px;font-weight:800">${c.name}</h2>
+        <div class="r-meta">${c.addr} · ${c.built} · ${c.roomsDesc}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="badge ${c.type==='s2'?'b-s2':'b-s1'}">${c.typeLabel}</span>
+        <div style="font-size:20px;font-weight:800;margin-top:2px">${c.sc.total} <span class="r-meta">/ 100점</span></div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><span class="kpi-lbl">전용 평수 (공급 평수)</span><span class="kpi-val">${c.py.exclStr}</span><span class="kpi-sub">공급 ${c.py.suppStr}</span></div>
+      <div class="kpi"><span class="kpi-lbl">실질 월지출</span><span class="kpi-val">${realTxt(c.sc.p)} / 월</span><span class="kpi-sub">보증 ${c.sc.p.dep} · 월 ${c.sc.p.rent} · 관리비 ${c.mgmt}</span></div>
+      <div class="kpi"><span class="kpi-lbl">출퇴근 편도 합</span><span class="kpi-val">${c.sum}분</span><span class="kpi-sub">을지로 ${c.nam}분 · 도곡 ${c.dogok}분</span></div>
+      <div class="kpi"><span class="kpi-lbl">12.15 경쟁률</span><span class="kpi-val">${ratio} : 1</span><span class="kpi-sub">${c.count}호(예비 ${c.quota}명) · 신청 ${c.apps1215}건</span></div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="panel" style="background:var(--background,#fff)">
+        <div class="panel-title">항목별 채점 내역</div>
+        ${meters.map(([lbl, v, mx, cls]) => `
+          <div class="meter-row">
+            <span>${lbl}</span>
+            <div class="mtrack"><div class="mfill ${cls}" style="width:${Math.round(v*100/mx)}%"></div></div>
+            <b style="text-align:right">${v}/${mx}</b>
+          </div>
+        `).join('')}
+        <div class="r-meta" style="margin-top:8px">${c.incomeNote}</div>
+      </div>
+
+      <div class="panel" style="background:var(--background,#fff)">
+        <div class="panel-title">이번 공고 호실 · 교통 · 건물</div>
+        <ul class="bullets" style="margin-bottom:8px">
+          ${c.unitsTable.map(u => `<li>${u}</li>`).join('')}
+        </ul>
+        <div class="r-meta"><b>을지로:</b> ${c.namRoute}</div>
+        <div class="r-meta"><b>도곡:</b> ${c.dogokRoute}</div>
+        <div class="r-meta"><b>역·주차:</b> ${c.subway} / ${c.parking} / 관리비 ${c.mgmt}</div>
+      </div>
+
+      <div class="panel" style="background:var(--background,#fff)">
+        <div class="panel-title">실거주 후기 장점</div>
+        <ul class="bullets">${c.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+
+      <div class="panel" style="background:var(--background,#fff)">
+        <div class="panel-title">실거주 후기 약점</div>
+        <ul class="bullets">${c.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+
+    <div class="verdict-box" style="margin-top:12px">판정: ${c.verdict}</div>
+  `;
+}
+
+function openDetail(id) {
+  detailId = id;
+  activeTab = 'detail';
+  render();
+}
+
+function toggleCompare(id) {
+  if (cmpIds.includes(id)) {
+    cmpIds = cmpIds.filter(x => x !== id);
+  } else {
+    cmpIds = [...cmpIds, id];
+  }
+  render();
+}
+
+function render() {
+  document.getElementById('cmp-cnt').textContent = cmpIds.length;
+  document.querySelectorAll('#nav-tabs [data-tab]').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === activeTab);
+  });
+  ['dash', 'cmp', 'detail'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+  });
+
+  const list = enrichCards();
+  renderDash(list);
+  renderCompare(list);
+  renderDetail(list);
+}
+
+document.querySelectorAll('#nav-tabs [data-tab]').forEach(b => {
+  b.addEventListener('click', () => { activeTab = b.dataset.tab; render(); });
+});
+document.querySelectorAll('#scen-toggles [data-scen]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#scen-toggles [data-scen]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    scen = b.dataset.scen;
+    render();
+  });
+});
+document.querySelectorAll('#inc-toggles [data-inc]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#inc-toggles [data-inc]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    incMode = b.dataset.inc;
+    render();
+  });
+});
+document.querySelectorAll('[data-preset]').forEach(b => {
+  b.addEventListener('click', () => {
+    const p = b.dataset.preset;
+    const list = enrichCards();
+    if (p === 'all') cmpIds = ['dap', 'mig', 'dk', 'dong', 'seg', 'nok'];
+    else if (p === 'top3') cmpIds = list.filter(x => !x.hiddenByS2).slice(0, 3).map(x => x.id);
+    else if (p === 's2') cmpIds = ['dap', 'mig', 'dk', 'seg'];
+    else if (p === 'ddm') cmpIds = ['dap', 'dong'];
+    else if (p === 'gangnam') cmpIds = ['dk', 'seg'];
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
