@@ -468,14 +468,15 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.28); pointer-events: none;
   }
   .sub-lbl {
-    width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%, 6px);
-    background: rgba(255,255,255,0.82); color: #334155; border: 0;
-    padding: 1px 4px; border-radius: 4px; font-size: 9.5px; font-weight: 700; white-space: nowrap;
-    text-shadow: 0 0 3px #ffffff; pointer-events: none;
-    display: inline-flex; align-items: center; gap: 3px;
+    width: max-content; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -145%);
+    background: rgba(17,24,39,0.92); color: #ffffff; border: 1.5px solid #ffffff;
+    padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28); pointer-events: none;
+    display: inline-flex; align-items: center; gap: 4px;
   }
-  .sub-dots { display: inline-flex; gap: 1.5px; align-items: center; }
-  .sub-dots i { width: 4.5px; height: 4.5px; border-radius: 999px; display: inline-block; }
+  .sub-dots { display: inline-flex; gap: 2px; align-items: center; }
+  .sub-dots i { width: 5.5px; height: 5.5px; border-radius: 999px; display: inline-block; }
+  .leaflet-subway-pane path.leaflet-interactive { cursor: pointer; }
 
   /* Mobile layout */
   @media (max-width: 768px) {
@@ -594,6 +595,7 @@ let lbOpen = false;
 let routeFocus = 'both';
 let tmOpen = false;
 let tmSort = { key: 'total', dir: 'desc' };
+let activeStation = null;
 
 function scoreItem(c) {
   const sumPts = Math.max(4, Math.min(24, Math.round(24 - Math.max(0, c.sum - 62) * 0.38)));
@@ -714,13 +716,11 @@ try {
         })
       }).addTo(map);
     }
-    map.on('zoomend moveend', () => renderSubwayStations(getVisible()));
+    map.on('click', () => { if (activeStation) { activeStation = null; renderActiveStation(); } });
   }
 } catch (e) {
   map = null;
 }
-
-const CORE_STNS = new Set(['종로3가', '왕십리', '청량리', '불광', '응암', '교대', '강남', '양재', '수서', '잠실', '건대입구', '신사']);
 
 function renderSubwayLines() {
   if (!map || !subwayLineLayer) return;
@@ -740,71 +740,38 @@ function renderSubwayLines() {
     if (!stn.m && stn.ls.length < 2) continue;
     const hub = stn.ls.length > 1;
     const col = LINE_COLORS[stn.ls[0]] || '#475569';
-    L.circleMarker([stn.lat, stn.lng], {
-      pane: 'subwayPane', radius: hub ? 3.2 : 2.3, color: hub ? '#1e293b' : col,
-      weight: 1.4, fillColor: '#ffffff', fillOpacity: isSelMode ? 0.35 : 0.96,
-      opacity: isSelMode ? 0.35 : 0.9, interactive: false
+    const mk = L.circleMarker([stn.lat, stn.lng], {
+      pane: 'subwayPane', radius: hub ? 4 : 3, color: hub ? '#1e293b' : col,
+      weight: 1.5, fillColor: '#ffffff', fillOpacity: isSelMode ? 0.35 : 0.96,
+      opacity: isSelMode ? 0.35 : 0.9, interactive: !isSelMode
     }).addTo(subwayLineLayer);
+    if (!isSelMode) {
+      mk.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        selectSubwayStation(stn);
+      });
+    }
   }
 }
 
-function renderSubwayStations(list) {
+function selectSubwayStation(stn) {
+  activeStation = (activeStation && activeStation.n === stn.n) ? null : stn;
+  renderActiveStation();
+}
+
+function renderActiveStation() {
   if (!map || !subwayStnLayer) return;
   subwayStnLayer.clearLayers();
-  if (selectedId) return; // keep selected complex commute route & transfer labels uncluttered
-
-  const z = map.getZoom();
-  const sz = map.getSize();
-  const bar = document.getElementById('map-bar');
-  const barBottom = bar ? (bar.offsetHeight + 10) : 48;
-  const visibleItems = list || getVisible();
-
-  const itemBoxes = visibleItems.map(c => {
-    const p = map.latLngToContainerPoint([c.lat, c.lng]);
-    const pin = PIN[c.id] || {};
-    const cx = p.x + (pin.dx || 0);
-    const cy = p.y + (pin.down ? 22 : -22);
-    return { l: cx - 54, r: cx + 54, t: cy - 26, b: cy + 26 };
-  });
-  const wpBoxes = [WORK.euljiro, WORK.dogok].map(w => {
-    const p = map.latLngToContainerPoint([w.lat, w.lng]);
-    return { l: p.x - 42, r: p.x + 42, t: p.y - 17, b: p.y + 17 };
-  });
-  const overlapsBox = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
-
-  // Overview zoom shows curated anchor hubs; zooming in reveals major & neighborhood stations
-  const tier = z >= 14.0 ? 2 : (z >= 13.25 ? 1 : 0);
-  const padX = tier === 0 ? 18 : (tier === 1 ? 12 : 8);
-  const padY = tier === 0 ? 10 : (tier === 1 ? 7 : 5);
-  const ordered = SUBWAY.stations
-    .filter(s => tier === 2 || (tier === 1 ? (s.m === 1 || CORE_STNS.has(s.n)) : CORE_STNS.has(s.n)))
-    .slice()
-    .sort((a, b) => ((CORE_STNS.has(b.n) ? 1 : 0) - (CORE_STNS.has(a.n) ? 1 : 0)) || (b.m - a.m) || (b.ls.length - a.ls.length));
-
-  const placed = [];
-  for (const s of ordered) {
-    const pt = map.latLngToContainerPoint([s.lat, s.lng]);
-    const halfW = Math.round((s.n.length * 10 + Math.min(3, s.ls.length) * 6.5 + 16) / 2);
-    // .sub-lbl uses translate(-50%, 6px), placing its visual box around [pt.y + 6, pt.y + 24]
-    const rawBox = { l: pt.x - halfW - 3, r: pt.x + halfW + 3, t: pt.y + 4, b: pt.y + 26 };
-    const spacedBox = { l: rawBox.l - padX, r: rawBox.r + padX, t: rawBox.t - padY, b: rawBox.b + padY };
-    if (rawBox.l < 8 || rawBox.r > sz.x - 8 || rawBox.t < barBottom + 4 || rawBox.b > sz.y - 8) continue;
-    if (rawBox.r > sz.x - 52 && rawBox.b > sz.y - 80) continue;
-    if (itemBoxes.some(b => overlapsBox(rawBox, b))) continue;
-    if (wpBoxes.some(b => overlapsBox(rawBox, b))) continue;
-    if (placed.some(b => overlapsBox(spacedBox, b))) continue;
-
-    placed.push(spacedBox);
-    const dotsHtml = s.ls.slice(0, 3).map(lk => `<i style="background:${LINE_COLORS[lk] || '#475569'}"></i>`).join('');
-    L.marker([s.lat, s.lng], {
-      interactive: false, zIndexOffset: 100,
-      icon: L.divIcon({
-        className: 'gz-pin-wrap',
-        html: `<div class="sub-lbl"><span class="sub-dots">${dotsHtml}</span>${s.n}</div>`,
-        iconSize: [70, 18], iconAnchor: [35, 9]
-      })
-    }).addTo(subwayStnLayer);
-  }
+  if (!activeStation || selectedId) return;
+  const dotsHtml = activeStation.ls.slice(0, 4).map(lk => `<i style="background:${LINE_COLORS[lk] || '#94a3b8'}"></i>`).join('');
+  L.marker([activeStation.lat, activeStation.lng], {
+    interactive: false, zIndexOffset: 920,
+    icon: L.divIcon({
+      className: 'gz-pin-wrap',
+      html: `<div class="sub-lbl"><span class="sub-dots">${dotsHtml}</span>${activeStation.n}</div>`,
+      iconSize: [90, 22], iconAnchor: [45, 11]
+    })
+  }).addTo(subwayStnLayer);
 }
 
 function fitAll(list) {
@@ -812,7 +779,7 @@ function fitAll(list) {
   map.invalidateSize({ pan: false });
   const pts = getFitTargets(list);
   map.fitBounds(pts, { ...safeFitOpts(pts), animate: false });
-  renderSubwayStations(list);
+  renderActiveStation();
 }
 
 function refit(animate) {
@@ -823,7 +790,7 @@ function refit(animate) {
   const opts = safeFitOpts(pts);
   if (animate) map.flyToBounds(pts, { ...opts, duration: 0.45 });
   else map.fitBounds(pts, { ...opts, animate: false });
-  renderSubwayStations(list);
+  renderActiveStation();
 }
 
 function renderMap(list) {
@@ -939,7 +906,7 @@ function renderMap(list) {
       }
     }
   }
-  renderSubwayStations(list);
+  renderActiveStation();
 }
 
 function setRouteFocus(dest) {
@@ -1330,6 +1297,7 @@ function renderTableModal() {
 }
 
 function selectComplex(id) {
+  activeStation = null;
   if (selectedId !== id) {
     mediaTab = 'photos';
     mediaIdx = 0;
@@ -1350,6 +1318,7 @@ function selectComplex(id) {
 }
 
 function syncTypeFilter(tf) {
+  activeStation = null;
   typeFilter = tf;
   document.querySelectorAll('#map-bar [data-tf]').forEach(b => b.classList.toggle('on', b.dataset.tf === tf));
   if (selectedId && typeFilter !== 'all') {
