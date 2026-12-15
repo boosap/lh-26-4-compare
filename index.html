@@ -314,10 +314,6 @@
   .tb-key i { width: 9px; height: 9px; border-radius: 3px; }
   .tb-key i.rc-walk { background: #cbd2dc; }
   .tb-key i.rc-wait { box-shadow: inset 0 0 0 1px var(--border); }
-  .lrow-bars { display: grid; grid-template-columns: auto auto 1fr; gap: 3px 6px; align-items: center; font-size: 11.5px; color: var(--sub); font-variant-numeric: tabular-nums; margin-top: 2px; }
-  .lrow-bars b { color: var(--fg); font-weight: 700; text-align: right; }
-  .lrow-bars .tb { height: 7px; gap: 1px; }
-  .lrow-bars .tb-s { min-width: 2px; }
   .rb-desc { font-weight: 600; word-break: keep-all; }
   .rb-alt { font-size: 11.5px; color: var(--sub); font-weight: 500; }
 
@@ -1070,11 +1066,11 @@ function routeSegments(rt) {
   return { total, segs };
 }
 
-function timeBar(rt, showNum) {
+function timeBar(rt) {
   const { segs } = routeSegments(rt);
   const label = segs.map(x => `${x.name} ${x.min}분`).join(', ');
   return `<div class="tb" role="img" aria-label="${label}">${segs.map(x =>
-    `<span class="tb-s rc-${x.c}" style="flex-grow:${x.min}" title="${x.name} ${x.min}분">${showNum ? x.min + (x.min >= 9 ? '분' : '') : ''}</span>`).join('')}</div>`;
+    `<span class="tb-s rc-${x.c}" style="flex-grow:${x.min}" title="${x.name} ${x.min}분">${x.min + (x.min >= 9 ? '분' : '')}</span>`).join('')}</div>`;
 }
 
 function timeBarKey(rt) {
@@ -1103,7 +1099,7 @@ function renderRouteBlock(destKey, destLabel, rt, naverDirUrl) {
         <span class="rb-xfer">${rt.xfer}</span>
         <a class="rb-naver" href="${naverDirUrl}" target="_blank" rel="noopener" aria-label="${destLabel} 네이버 지도 길찾기">길찾기 ↗</a>
       </div>
-      ${timeBar(rt, true)}
+      ${timeBar(rt)}
       ${timeBarKey(rt)}
       <div class="rb-steps">${stepsHtml}</div>
       <div class="rb-alt">대안: ${rt.alt}</div>
@@ -1191,7 +1187,6 @@ function renderPanel(list) {
       ['commute', '출퇴근순']
     ].map(([k, lbl]) => `<button type="button" class="spill ${listSort === k ? 'on' : ''}" data-ls="${k}">${lbl}</button>`).join('');
 
-    const maxMin = Math.max(...ITEMS.map(c => Math.max(c.nam, c.dogok)));
     body.innerHTML = `
       <div class="sort-bar">${sortBtns}</div>
       <div class="list-wrap">${sorted.map(c => {
@@ -1207,10 +1202,7 @@ function renderPanel(list) {
                 <span class="tbadge t-${c.type}">${c.typeShort}</span>
               </div>
               <div class="lrow-price">총 ${allTxt(c.sc)} <span>· ${c.py.pinPy} · 공급 ${c.count}호</span></div>
-              <div class="lrow-bars">
-                <span>을지로</span><b>${c.nam}분</b><div style="width:${c.nam / maxMin * 100}%">${timeBar(c.transit.euljiro, false)}</div>
-                <span>도곡</span><b>${c.dogok}분</b><div style="width:${c.dogok / maxMin * 100}%">${timeBar(c.transit.dogok, false)}</div>
-              </div>
+              <div class="lrow-meta">을지로 ${c.nam}분 · 도곡 ${c.dogok}분</div>
             </div>
             <span class="lrow-score">${c.sc.total}점</span>
           </button>
