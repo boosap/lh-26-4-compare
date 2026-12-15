@@ -126,6 +126,129 @@
   }
   .more-body { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
   .more-body ul { margin: 2px 0 0 0; padding-left: 15px; }
+  .pdf-links a { color: var(--s2); font-weight: 700; text-decoration: none; }
+  .pdf-links a:hover { text-decoration: underline; }
+
+  /* Media gallery */
+  .media-box { display: flex; flex-direction: column; gap: 7px; }
+  .media-tabs { display: flex; gap: 6px; }
+  .mtab {
+    flex: 1; min-height: 36px; border: 1px solid var(--border); background: var(--card); color: var(--sub);
+    border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .mtab.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .media-stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px;
+    overflow: hidden; border: 1px solid var(--border); background: var(--card); cursor: zoom-in;
+  }
+  .media-stage.is-plan { background: #ffffff; }
+  .media-stage img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .media-stage.is-plan img { object-fit: contain; }
+  .m-arr {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+    min-width: 34px; min-height: 34px; border-radius: 999px; border: 0;
+    background: rgba(17,24,39,0.58); color: #ffffff; font-size: 18px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .m-arr.prev { left: 7px; }
+  .m-arr.next { right: 7px; }
+  .m-cnt {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    padding: 2px 7px; border-radius: 999px; background: rgba(17,24,39,0.68); color: #ffffff;
+    font-size: 11px; font-weight: 700; pointer-events: none;
+  }
+  .m-cap {
+    position: absolute; left: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px);
+    padding: 3px 9px; border-radius: 999px; background: rgba(17,24,39,0.72); color: #ffffff;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .m-thumbs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; }
+  .m-thumbs::-webkit-scrollbar { display: none; }
+  .m-th {
+    width: 50px; height: 38px; flex-shrink: 0; padding: 0; border-radius: 6px; overflow: hidden;
+    border: 2px solid transparent; background: var(--card); cursor: pointer; opacity: 0.72;
+  }
+  .m-th.is-plan { background: #ffffff; }
+  .m-th.on { border-color: var(--s2); opacity: 1; }
+  .m-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .m-th.is-plan img { object-fit: contain; }
+
+  /* Transit route card */
+  .route-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .rb-title { font-size: 12px; font-weight: 800; }
+  .rb-item { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .rb-item + .rb-item { padding-top: 8px; border-top: 1px solid var(--border); }
+  .rb-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; flex-wrap: wrap; }
+  .rb-xfer {
+    font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--sub);
+  }
+  .rb-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.35; max-width: 100%; }
+  .rb-step { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; flex-wrap: wrap; }
+  .rb-arrow { color: var(--sub); font-size: 11px; }
+  .rb-badge {
+    display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; color: #ffffff; white-space: nowrap;
+  }
+  .rc-walk { background: #64748b; }
+  .rc-l1 { background: #0052A4; }
+  .rc-l2 { background: #00A84D; }
+  .rc-l3 { background: #EF7C1C; }
+  .rc-l5 { background: #996CAC; }
+  .rc-l6 { background: #CD7C2F; }
+  .rc-sb { background: #F5A200; color: #111827; }
+  .rc-bblue { background: #2563EB; }
+  .rc-bgreen { background: #16A34A; }
+  .rc-bred { background: #DC2626; }
+  .rc-bteal { background: #0D9488; }
+  .rb-desc { font-weight: 600; word-break: keep-all; }
+  .rb-alt { font-size: 11px; color: var(--sub); }
+
+  /* Lightbox modal */
+  .lb {
+    position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.92);
+    display: none; flex-direction: column; justify-content: space-between; padding: 12px;
+  }
+  .lb.open { display: flex; }
+  .lb-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: #ffffff; min-height: 40px; flex-wrap: wrap;
+  }
+  .lb-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; min-width: 0; }
+  .lb-cnt { font-size: 12px; opacity: 0.78; white-space: nowrap; }
+  .lb-actions { display: flex; align-items: center; gap: 6px; }
+  .lb-pdf {
+    min-height: 36px; padding: 0 10px; border-radius: 8px; background: rgba(255,255,255,0.14);
+    color: #ffffff; font-size: 12px; font-weight: 700; text-decoration: none;
+    display: inline-flex; align-items: center; white-space: nowrap;
+  }
+  .lb-btn {
+    min-width: 40px; min-height: 40px; border-radius: 8px; border: 0;
+    background: rgba(255,255,255,0.16); color: #ffffff; font-size: 18px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lb-stage {
+    position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
+    min-height: 0; width: 100%;
+  }
+  .lb-img {
+    max-width: 96vw; max-height: 82dvh; object-fit: contain; border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  .lb-img.is-plan { background: #ffffff; padding: 4px; }
+  .lb-arr {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    min-width: 42px; min-height: 42px; border-radius: 999px; border: 0;
+    background: rgba(255,255,255,0.18); color: #ffffff; font-size: 22px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lb-arr.prev { left: 4px; }
+  .lb-arr.next { right: 4px; }
 
   /* Map */
   .map-stage { position: relative; flex: 1; height: 100dvh; }
@@ -229,7 +352,22 @@
   </main>
 </div>
 
-<script id="gz-data" type="application/json">{"items":[{"id":"dap","name":"답십리 530-14","sub":"동대문구 답십리동 · 2025.08 신축","addr":"서울특별시 동대문구 황물로 150","lat":37.566377,"lng":127.054698,"type":"s2","typeShort":"신혼Ⅱ","verdict":"역세권 신축, 비용 부담","count":8,"quota":24,"apps":169,"py":{"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","pinPy":"17평"},"rooms":"방2 · 욕실2","areaPts":14,"condPts":7,"oddsPts":10,"pricing":{"le80":{"dep":"2억 6,931만~2억 8,434만","rent":"39~41만","realMin":98,"realMax":103,"realMed":99},"gt80":{"dep":"3억 778만~3억 2,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"costSub":"관리비 20만+","nam":25,"dogok":42,"sum":67,"pros":["역 도보 3분 · 주차 195대"],"cons":["저층 6호 뷰 막힘"],"units":{"gt80":["1403호(14층): 전용 17.0평 · 보증 3억 2,496만/월 45.5만 (실질 117만)","201호(2층): 전용 17.0평 · 보증 3억 910만/월 43.3만 (실질 111만)","2~4층 6호: 전용 16.9평 · 실질 111~112만"],"le80":["1403호(14층): 전용 17.0평 · 보증 2억 8,434만/월 40.7만 (실질 103만)","201호(2층): 전용 17.0평 · 보증 2억 7,047만/월 38.8만 (실질 98만)","2~4층 6호: 전용 16.9평 · 실질 98~99만"]}},{"id":"mig","name":"응암 미가 마하나임","sub":"은평구 응암동 · 2026.05 첫입주","addr":"서울특별시 은평구 응암로 222","lat":37.591736,"lng":126.917864,"type":"s2","typeShort":"신혼Ⅱ","verdict":"72호 공급 최대, 도곡 멀어","count":72,"quota":180,"apps":672,"py":{"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","pinPy":"15~23평"},"rooms":"방3 · 욕실2","areaPts":14,"condPts":9,"oddsPts":19,"pricing":{"le80":{"dep":"2억 1,280만~2억 5,592만","rent":"27~32만","realMin":73,"realMax":88,"realMed":85},"gt80":{"dep":"2억 4,320만~2억 9,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"costSub":"관리비 별도","nam":42,"dogok":70,"sum":112,"pros":["72호로 가장 넉넉 · 3룸 첫입주"],"cons":["도곡 편도 70분"],"units":{"gt80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 83~88만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 93~100만"],"le80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 73~78만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 82~88만"]}},{"id":"dk","name":"서초 DK밸리뷰시티","sub":"서초구 서초동 · 2019.12 준공","addr":"서울특별시 서초구 반포대로14길 14","lat":37.485055,"lng":127.011811,"type":"s2","typeShort":"신혼Ⅱ","verdict":"출퇴근 최단, 11평 협소","count":2,"quota":6,"apps":65,"py":{"exclStr":"11.4평","suppStr":"15.7평","pinPy":"11평"},"rooms":"방2 · 욕실1","areaPts":6,"condPts":5,"oddsPts":6,"pricing":{"le80":{"dep":"1억 6,937만~1억 7,319만","rent":"22~23만","realMin":60,"realMax":61,"realMed":60},"gt80":{"dep":"1억 9,356만~1억 9,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"costSub":"관리비 8~13만+","nam":41,"dogok":25,"sum":66,"pros":["도곡 25분 직결 · 서초 입지"],"cons":["전용 11.4평 · 저층 채광 약함"],"units":{"gt80":["2동204호(2층): 전용 11.4평 · 보증 1억 9,356만/월 25.0만 (실질 68만)","2동404호(4층): 전용 11.4평 · 보증 1억 9,793만/월 25.5만 (실질 69만)"],"le80":["2동204호(2층): 전용 11.4평 · 보증 1억 6,937만/월 22.3만 (실질 60만)","2동404호(4층): 전용 11.4평 · 보증 1억 7,319만/월 22.8만 (실질 61만)"]}},{"id":"dong","name":"장안동 동트리움","sub":"동대문구 장안동 · 2022 준공","addr":"서울특별시 동대문구 한천로 204","lat":37.57912,"lng":127.068828,"type":"s1","typeShort":"신혼Ⅰ","verdict":"월 40만원대, 소득기준 확인","count":2,"quota":6,"apps":51,"py":{"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","pinPy":"18평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":8,"pricing":{"max":{"dep":"8,745만~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"costSub":"최대전환 기준","nam":41,"dogok":51,"sum":92,"pros":["18평 월 40만원대 가성비"],"cons":["비역세권 · 신혼Ⅰ 소득기준 확인"],"units":{"gt80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"],"le80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"]}},{"id":"seg","name":"세곡 강남투엠캐슬","sub":"강남구 세곡동 · 2019.07 준공","addr":"서울특별시 강남구 헌릉로569길 3","lat":37.466806,"lng":127.101327,"type":"s2","typeShort":"신혼Ⅱ","verdict":"환경 쾌적, 관리비·경쟁 부담","count":3,"quota":9,"apps":164,"py":{"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","pinPy":"17~20평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":3,"pricing":{"le80":{"dep":"1억 9,166만~1억 9,643만","rent":"25~26만","realMin":67,"realMax":69,"realMed":69},"gt80":{"dep":"2억 1,904만~2억 2,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"costSub":"관리비 약 30만","nam":53,"dogok":49,"sum":102,"pros":["단열·주변환경 우수 · 17~20평"],"cons":["관리비 약 30만 · 18.2:1 경쟁"],"units":{"gt80":["505호(5층): 전용 20.3평 · 보증 2억 2,263만/월 28.7만 (실질 78만)","506호(5층): 전용 17.8평 · 보증 2억 1,904만/월 28.2만 (실질 76만)","810호(8층): 전용 16.9평 · 보증 2억 2,449만/월 29.0만 (실질 78만)"],"le80":["505호(5층): 전용 20.3평 · 보증 1억 9,480만/월 25.7만 (실질 69만)","506호(5층): 전용 17.8평 · 보증 1억 9,166만/월 25.3만 (실질 67만)","810호(8층): 전용 16.9평 · 보증 1억 9,643만/월 25.9만 (실질 69만)"]}},{"id":"nok","name":"은평 녹번타워","sub":"은평구 녹번동 · 2025.02 신축","addr":"서울특별시 은평구 응암로 356","lat":37.60274,"lng":126.922854,"type":"s1","typeShort":"신혼Ⅰ","verdict":"21.5평 신축, 1호 공급","count":1,"quota":3,"apps":73,"py":{"exclStr":"21.5평","suppStr":"29.8평","pinPy":"22평"},"rooms":"방2 · 거실","areaPts":15,"condPts":8,"oddsPts":2,"pricing":{"max":{"dep":"1억 263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"costSub":"최대전환 기준","nam":40,"dogok":72,"sum":112,"pros":["전용 21.5평 최대 · 25년 신축"],"cons":["단 1호(24.3:1) · 도곡 72분"],"units":{"gt80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"],"le80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"]}}],"workplaces":{"euljiro":{"lat":37.57,"lng":126.98,"label":"을지로"},"dogok":{"lat":37.49,"lng":127.05,"label":"도곡"}}}</script>
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 및 평면도 확대 보기">
+  <div class="lb-top">
+    <div class="lb-meta"><span id="lb-cap"></span><span class="lb-cnt" id="lb-cnt"></span></div>
+    <div class="lb-actions">
+      <span id="lb-pdfs"></span>
+      <button type="button" class="lb-btn" id="lb-close" aria-label="닫기">✕</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lb-stage">
+    <button type="button" class="lb-arr prev" id="lb-prev" aria-label="이전">‹</button>
+    <img class="lb-img" id="lb-img" alt="" />
+    <button type="button" class="lb-arr next" id="lb-next" aria-label="다음">›</button>
+  </div>
+</div>
+
+<script id="gz-data" type="application/json">{"items":[{"id":"dap","name":"답십리 530-14","sub":"동대문구 답십리동 · 2025.08 신축","addr":"서울특별시 동대문구 황물로 150","lat":37.566377,"lng":127.054698,"type":"s2","typeShort":"신혼Ⅱ","verdict":"역세권 신축, 비용 부담","count":8,"quota":24,"apps":169,"py":{"exclStr":"16.9~17.0평","suppStr":"24.9~25.0평","pinPy":"17평"},"rooms":"방2 · 욕실2","areaPts":14,"condPts":7,"oddsPts":10,"pricing":{"le80":{"dep":"2억 6,931만~2억 8,434만","rent":"39~41만","realMin":98,"realMax":103,"realMed":99},"gt80":{"dep":"3억 778만~3억 2,496만","rent":"43~46만","realMin":111,"realMax":117,"realMed":112}},"costSub":"관리비 20만+","nam":25,"dogok":42,"sum":67,"pros":["역 도보 3분 · 주차 195대"],"cons":["저층 6호 뷰 막힘"],"units":{"gt80":["1403호(14층): 전용 17.0평 · 보증 3억 2,496만/월 45.5만 (실질 117만)","201호(2층): 전용 17.0평 · 보증 3억 910만/월 43.3만 (실질 111만)","2~4층 6호: 전용 16.9평 · 실질 111~112만"],"le80":["1403호(14층): 전용 17.0평 · 보증 2억 8,434만/월 40.7만 (실질 103만)","201호(2층): 전용 17.0평 · 보증 2억 7,047만/월 38.8만 (실질 98만)","2~4층 6호: 전용 16.9평 · 실질 98~99만"]},"media":{"photos":[{"src":"media/dap/photo_01.webp","cap":"건물 외관"},{"src":"media/dap/photo_02.webp","cap":"C타입 거실"},{"src":"media/dap/photo_03.webp","cap":"C타입 주방·냉장고장"},{"src":"media/dap/photo_04.webp","cap":"B타입 거실·중문"},{"src":"media/dap/photo_05.webp","cap":"안방·붙박이장"},{"src":"media/dap/photo_06.webp","cap":"침실 2"},{"src":"media/dap/photo_07.webp","cap":"C타입 파우더룸"},{"src":"media/dap/photo_08.webp","cap":"욕실·샤워부스"}],"plans":[{"src":"media/dap/plan_01.webp","cap":"기준층 배치도(2~15층)"},{"src":"media/dap/plan_02.webp","cap":"A·B타입 평면도(1403호)"},{"src":"media/dap/plan_03.webp","cap":"B1·C타입 평면도"}],"pdfs":{"photos":[{"label":"B타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642696"},{"label":"C타입 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642695"}],"plans":[{"label":"현황도 (A·B·B1·C·C1타입) PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69642694"}]}},"transit":{"euljiro":{"time":"25분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"l2","b":"2호선","d":"왕십리역 환승 (10분)"},{"c":"end","b":"","d":"을지로입구역 · 도보 3분"}],"alt":"직행 9301 무환승 33분"},"dogok":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"l5","b":"5호선","d":"답십리역 (3분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"5호선→7호선(군자)→수인분당(강남구청) 44분"}}},{"id":"mig","name":"응암 미가 마하나임","sub":"은평구 응암동 · 2026.05 첫입주","addr":"서울특별시 은평구 응암로 222","lat":37.591736,"lng":126.917864,"type":"s2","typeShort":"신혼Ⅱ","verdict":"72호 공급 최대, 도곡 멀어","count":72,"quota":180,"apps":672,"py":{"exclStr":"15.2~22.8평","suppStr":"19.4~28.6평","pinPy":"15~23평"},"rooms":"방3 · 욕실2","areaPts":14,"condPts":9,"oddsPts":19,"pricing":{"le80":{"dep":"2억 1,280만~2억 5,592만","rent":"27~32만","realMin":73,"realMax":88,"realMed":85},"gt80":{"dep":"2억 4,320만~2억 9,248만","rent":"30~35만","realMin":83,"realMax":100,"realMed":96}},"costSub":"관리비 별도","nam":42,"dogok":70,"sum":112,"pros":["72호로 가장 넉넉 · 3룸 첫입주"],"cons":["도곡 편도 70분"],"units":{"gt80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 83~88만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 93~100만"],"le80":["오피 12호(3~5층): 전용 21.7~22.8평 · 실질 73~78만","아파 60호(6~20층): 전용 15.2~15.9평 · 실질 82~88만"]},"media":{"photos":[{"src":"media/mig/photo_01.webp","cap":"건물 외관"},{"src":"media/mig/photo_02.webp","cap":"거실(A타입)"},{"src":"media/mig/photo_03.webp","cap":"주방·냉장고장"},{"src":"media/mig/photo_04.webp","cap":"안방(B타입)"},{"src":"media/mig/photo_05.webp","cap":"침실 2·양면창"},{"src":"media/mig/photo_06.webp","cap":"침실 3·붙박이장"},{"src":"media/mig/photo_07.webp","cap":"거실 욕실"},{"src":"media/mig/photo_08.webp","cap":"다용도실·보일러"}],"plans":[{"src":"media/mig/plan_01.webp","cap":"오피스텔 평면도(3~5층)"},{"src":"media/mig/plan_02.webp","cap":"오피스텔 면적표(3~5층)"},{"src":"media/mig/plan_03.webp","cap":"아파트 평면도(6~20층)"},{"src":"media/mig/plan_04.webp","cap":"아파트 면적표(6~20층)"}],"pdfs":{"photos":[{"label":"A타입(1·4호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650015"},{"label":"B타입(2·3호라인) 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69650016"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69463284"}]}},"transit":{"euljiro":{"time":"42분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (5분)"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 환승 (32분)"},{"c":"end","b":"","d":"을지로입구역 하차"}],"alt":"지선→3호선(녹번)→1호선(종로3가) 39분"},"dogok":{"time":"70분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"1분"},{"c":"bgreen","b":"지선 7719·7730","d":"응암3동주민센터 (10분)"},{"c":"l3","b":"3호선","d":"녹번역 환승 (42분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 하차 동일 70분"}}},{"id":"dk","name":"서초 DK밸리뷰시티","sub":"서초구 서초동 · 2019.12 준공","addr":"서울특별시 서초구 반포대로14길 14","lat":37.485055,"lng":127.011811,"type":"s2","typeShort":"신혼Ⅱ","verdict":"출퇴근 최단, 11평 협소","count":2,"quota":6,"apps":65,"py":{"exclStr":"11.4평","suppStr":"15.7평","pinPy":"11평"},"rooms":"방2 · 욕실1","areaPts":6,"condPts":5,"oddsPts":6,"pricing":{"le80":{"dep":"1억 6,937만~1억 7,319만","rent":"22~23만","realMin":60,"realMax":61,"realMed":60},"gt80":{"dep":"1억 9,356만~1억 9,793만","rent":"25~26만","realMin":68,"realMax":69,"realMed":68}},"costSub":"관리비 8~13만+","nam":41,"dogok":25,"sum":66,"pros":["도곡 25분 직결 · 서초 입지"],"cons":["전용 11.4평 · 저층 채광 약함"],"units":{"gt80":["2동204호(2층): 전용 11.4평 · 보증 1억 9,356만/월 25.0만 (실질 68만)","2동404호(4층): 전용 11.4평 · 보증 1억 9,793만/월 25.5만 (실질 69만)"],"le80":["2동204호(2층): 전용 11.4평 · 보증 1억 6,937만/월 22.3만 (실질 60만)","2동404호(4층): 전용 11.4평 · 보증 1억 7,319만/월 22.8만 (실질 61만)"]},"media":{"photos":[{"src":"media/dk/photo_01.webp","cap":"건물 외관"},{"src":"media/dk/photo_02.webp","cap":"거실"},{"src":"media/dk/photo_03.webp","cap":"주방"},{"src":"media/dk/photo_04.webp","cap":"침실 1"},{"src":"media/dk/photo_05.webp","cap":"거실·방 중문"},{"src":"media/dk/photo_06.webp","cap":"침실 2"},{"src":"media/dk/photo_07.webp","cap":"욕실"}],"plans":[{"src":"media/dk/plan_01.webp","cap":"2층 204호 평면도"},{"src":"media/dk/plan_02.webp","cap":"4층 404호 평면도"}],"pdfs":{"photos":[{"label":"102동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676817"}],"plans":[{"label":"102동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69676816"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 (22분)"},{"c":"l1","b":"1호선","d":"종로3가역 환승 (1분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"3호선 을지로3가역 무환승 48분"},"dogok":{"time":"25분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"8분"},{"c":"l3","b":"3호선","d":"남부터미널역 직통 (6분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"매봉역 직통 25분 · 지선 3420 33분"}}},{"id":"dong","name":"장안동 동트리움","sub":"동대문구 장안동 · 2022 준공","addr":"서울특별시 동대문구 한천로 204","lat":37.57912,"lng":127.068828,"type":"s1","typeShort":"신혼Ⅰ","verdict":"월 40만원대, 소득기준 확인","count":2,"quota":6,"apps":51,"py":{"exclStr":"18.0~18.1평","suppStr":"20.2~21.1평","pinPy":"18평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":8,"pricing":{"max":{"dep":"8,745만~8,907만","rent":"21만","realMin":40,"realMax":41,"realMed":40}},"costSub":"최대전환 기준","nam":41,"dogok":51,"sum":92,"pros":["18평 월 40만원대 가성비"],"cons":["비역세권 · 신혼Ⅰ 소득기준 확인"],"units":{"gt80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"],"le80":["703호(7층): 전용 18.1평 · 최대전환 8,907만/월 20.9만","407호(4층): 전용 18.0평 · 최대전환 8,745만/월 20.6만"]},"media":{"photos":[{"src":"media/dong/photo_01.webp","cap":"B동 정면 외관"},{"src":"media/dong/photo_02.webp","cap":"A동 정면 외관"},{"src":"media/dong/photo_03.webp","cap":"거실·주방 통합 전경"},{"src":"media/dong/photo_04.webp","cap":"거실 창호 전경"},{"src":"media/dong/photo_05.webp","cap":"침실 1"},{"src":"media/dong/photo_06.webp","cap":"주방 싱크대·식탁등"},{"src":"media/dong/photo_07.webp","cap":"침실 2 (완강기)"},{"src":"media/dong/photo_08.webp","cap":"욕실 전경"}],"plans":[{"src":"media/dong/plan_01.webp","cap":"B동 7층(703호) 평면도"},{"src":"media/dong/plan_02.webp","cap":"A동 4층(407호) 평면도"}],"pdfs":{"photos":[{"label":"B동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68653788"},{"label":"A동 사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68654227"}],"plans":[{"label":"B동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644069"},{"label":"A동 현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68644157"}]}},"transit":{"euljiro":{"time":"41분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2230","d":"배봉초·전농우성 (12분)"},{"c":"l1","b":"1호선","d":"청량리역 환승 (13분)"},{"c":"end","b":"","d":"종각역 · 도보 4분"}],"alt":"지선 2233→간선 262 46분"},"dogok":{"time":"51분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"2분"},{"c":"bgreen","b":"지선 2013","d":"배봉초·전농우성 (15분)"},{"c":"sb","b":"수인분당","d":"왕십리역 환승 (14분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"지선 2211→경의중앙(회기)→수인분당 54분"}}},{"id":"seg","name":"세곡 강남투엠캐슬","sub":"강남구 세곡동 · 2019.07 준공","addr":"서울특별시 강남구 헌릉로569길 3","lat":37.466806,"lng":127.101327,"type":"s2","typeShort":"신혼Ⅱ","verdict":"환경 쾌적, 관리비·경쟁 부담","count":3,"quota":9,"apps":164,"py":{"exclStr":"16.9~20.3평","suppStr":"35.9~43.0평","pinPy":"17~20평"},"rooms":"방2 · 거실","areaPts":14,"condPts":6,"oddsPts":3,"pricing":{"le80":{"dep":"1억 9,166만~1억 9,643만","rent":"25~26만","realMin":67,"realMax":69,"realMed":69},"gt80":{"dep":"2억 1,904만~2억 2,449만","rent":"28~29만","realMin":76,"realMax":78,"realMed":78}},"costSub":"관리비 약 30만","nam":53,"dogok":49,"sum":102,"pros":["단열·주변환경 우수 · 17~20평"],"cons":["관리비 약 30만 · 18.2:1 경쟁"],"units":{"gt80":["505호(5층): 전용 20.3평 · 보증 2억 2,263만/월 28.7만 (실질 78만)","506호(5층): 전용 17.8평 · 보증 2억 1,904만/월 28.2만 (실질 76만)","810호(8층): 전용 16.9평 · 보증 2억 2,449만/월 29.0만 (실질 78만)"],"le80":["505호(5층): 전용 20.3평 · 보증 1억 9,480만/월 25.7만 (실질 69만)","506호(5층): 전용 17.8평 · 보증 1억 9,166만/월 25.3만 (실질 67만)","810호(8층): 전용 16.9평 · 보증 1억 9,643만/월 25.9만 (실질 69만)"]},"media":{"photos":[{"src":"media/seg/photo_01.webp","cap":"외관·거실·욕실 사진시트"},{"src":"media/seg/photo_02.webp","cap":"거실 창호 전경"},{"src":"media/seg/photo_03.webp","cap":"주방 ㄱ자 싱크대"},{"src":"media/seg/photo_04.webp","cap":"침실 2 및 욕실 입구"}],"plans":[{"src":"media/seg/plan_01.webp","cap":"5층 평면도 (505·506호)"},{"src":"media/seg/plan_02.webp","cap":"8층 평면도 (810호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657534"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=68657533"}]}},"transit":{"euljiro":{"time":"53분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"3분"},{"c":"bred","b":"직행 9200","d":"은곡마을·LH이편한세상 (45분)"},{"c":"end","b":"","d":"우리은행종로지점 · 도보 3분"}],"alt":"강남06-2→수인분당(수서)→2호선(왕십리) 65분"},"dogok":{"time":"49분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"4분"},{"c":"bblue","b":"간선 452","d":"은곡마을진입로 (17분)"},{"c":"bteal","b":"일반 11-3","d":"양재꽃시장 환승 (18분)"},{"c":"end","b":"","d":"군인공제회관 하차"}],"alt":"강남06-2→수인분당/3호선(수서→도곡) 40~41분"}}},{"id":"nok","name":"은평 녹번타워","sub":"은평구 녹번동 · 2025.02 신축","addr":"서울특별시 은평구 응암로 356","lat":37.60274,"lng":126.922854,"type":"s1","typeShort":"신혼Ⅰ","verdict":"21.5평 신축, 1호 공급","count":1,"quota":3,"apps":73,"py":{"exclStr":"21.5평","suppStr":"29.8평","pinPy":"22평"},"rooms":"방2 · 거실","areaPts":15,"condPts":8,"oddsPts":2,"pricing":{"max":{"dep":"1억 263만","rent":"23만","realMin":46,"realMax":46,"realMed":46}},"costSub":"최대전환 기준","nam":40,"dogok":72,"sum":112,"pros":["전용 21.5평 최대 · 25년 신축"],"cons":["단 1호(24.3:1) · 도곡 72분"],"units":{"gt80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"],"le80":["504호(5층): 전용 21.5평 · 최대전환 1억 263만/월 23.1만"]},"media":{"photos":[{"src":"media/nok/photo_01.webp","cap":"건물 정면 외관"},{"src":"media/nok/photo_02.webp","cap":"건물 코너 외관"},{"src":"media/nok/photo_03.webp","cap":"거실 창호 전경"},{"src":"media/nok/photo_04.webp","cap":"주방 싱크대 정면"},{"src":"media/nok/photo_05.webp","cap":"주방·다용도실 전경"},{"src":"media/nok/photo_06.webp","cap":"침실 1 (발코니)"},{"src":"media/nok/photo_07.webp","cap":"침실 2 (붙박이장)"},{"src":"media/nok/photo_08.webp","cap":"욕실 (샤워부스)"}],"plans":[{"src":"media/nok/plan_01.webp","cap":"5층 평면도 (504호)"}],"pdfs":{"photos":[{"label":"사진 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603698"}],"plans":[{"label":"현황도 PDF","url":"https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69603697"}]}},"transit":{"euljiro":{"time":"40분","xfer":"무환승","legs":[{"c":"walk","b":"도보","d":"7분"},{"c":"bblue","b":"간선 702A·702B","d":"본서부병원 직통 (31분)"},{"c":"end","b":"","d":"을지로입구역·광교 하차"}],"alt":"간선 707(녹번초 도보 3분)→광화문 환승 36분"},"dogok":{"time":"72분","xfer":"환승 1회","legs":[{"c":"walk","b":"도보","d":"6분"},{"c":"l6","b":"6호선","d":"역촌역 (1분)"},{"c":"l3","b":"3호선","d":"불광역 환승 (44분)"},{"c":"end","b":"","d":"도곡역 · 도보 10분"}],"alt":"간선 707·752→3호선(녹번→매봉) 67분"}}}],"workplaces":{"euljiro":{"lat":37.57,"lng":126.98,"label":"을지로"},"dogok":{"lat":37.49,"lng":127.05,"label":"도곡"}}}</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('gz-data').textContent);
@@ -243,6 +381,9 @@ let selectedId = null;
 let sheetState = 'normal';
 let lastRenderedId = null;
 let resizeTimer = null;
+let mediaTab = 'photos';
+let mediaIdx = 0;
+let lbOpen = false;
 
 function scoreItem(c, iMode) {
   const sumPts = Math.max(2, Math.min(15, Math.round(15 - Math.max(0, c.sum - 62) * 0.24)));
@@ -413,6 +554,86 @@ function renderMap(list) {
   }
 }
 
+function getActiveMedia(sel) {
+  const list = (sel && sel.media && sel.media[mediaTab]) ? sel.media[mediaTab] : [];
+  const idx = list.length ? ((mediaIdx % list.length) + list.length) % list.length : 0;
+  return { list, idx, cur: list[idx] || null };
+}
+
+function renderRouteBlock(destLabel, rt) {
+  const stepsHtml = rt.legs.map((lg, idx) => {
+    const arrow = idx > 0 ? '<span class="rb-arrow">→</span>' : '';
+    const badge = lg.b ? `<span class="rb-badge rc-${lg.c}">${lg.b}</span>` : '';
+    return `${arrow}<span class="rb-step">${badge}<span class="rb-desc">${lg.d}</span></span>`;
+  }).join('');
+  return `
+    <div class="rb-item">
+      <div class="rb-head"><span>${destLabel}</span><span class="rb-time">${rt.time}</span><span class="rb-xfer">${rt.xfer}</span></div>
+      <div class="rb-steps">${stepsHtml}</div>
+      <div class="rb-alt">대안: ${rt.alt}</div>
+    </div>`;
+}
+
+function renderMediaBoxHtml(sel) {
+  const pCount = sel.media.photos.length;
+  const fCount = sel.media.plans.length;
+  const { list, idx, cur } = getActiveMedia(sel);
+  const isPlan = mediaTab === 'plans';
+  const navBtns = list.length > 1 ? `
+    <button type="button" class="m-arr prev" id="m-prev" aria-label="이전">‹</button>
+    <button type="button" class="m-arr next" id="m-next" aria-label="다음">›</button>` : '';
+  const thumbs = list.length > 1 ? `<div class="m-thumbs">${list.map((it, i) => `
+    <button type="button" class="m-th ${isPlan ? 'is-plan' : ''} ${i === idx ? 'on' : ''}" data-mi="${i}" aria-label="${it.cap}">
+      <img src="${it.src}" alt="${it.cap}" loading="lazy" />
+    </button>`).join('')}</div>` : '';
+  return `
+    <div class="media-box">
+      <div class="media-tabs">
+        <button type="button" class="mtab ${!isPlan ? 'on' : ''}" data-mt="photos">사진 ${pCount}</button>
+        <button type="button" class="mtab ${isPlan ? 'on' : ''}" data-mt="plans">평면도 ${fCount}</button>
+      </div>
+      <div class="media-stage ${isPlan ? 'is-plan' : ''}" id="m-stage" role="button" tabindex="0" aria-label="확대 보기">
+        ${navBtns}
+        <span class="m-cnt" id="m-cnt">${idx + 1} / ${list.length}</span>
+        <img id="m-img" src="${cur ? cur.src : ''}" alt="${cur ? cur.cap : sel.name}" />
+        <span class="m-cap" id="m-cap">${cur ? cur.cap : ''}</span>
+      </div>
+      ${thumbs}
+    </div>`;
+}
+
+function syncLightbox(sel) {
+  const lb = document.getElementById('lightbox');
+  if (!lbOpen || !sel) {
+    lb.classList.remove('open');
+    return;
+  }
+  const { list, idx, cur } = getActiveMedia(sel);
+  if (!cur) {
+    lb.classList.remove('open');
+    return;
+  }
+  const isPlan = mediaTab === 'plans';
+  const img = document.getElementById('lb-img');
+  img.src = cur.src;
+  img.alt = cur.cap;
+  img.className = `lb-img ${isPlan ? 'is-plan' : ''}`;
+  document.getElementById('lb-cap').textContent = cur.cap;
+  document.getElementById('lb-cnt').textContent = `${idx + 1} / ${list.length}`;
+  const pdfList = (sel.media.pdfs && sel.media.pdfs[mediaTab]) ? sel.media.pdfs[mediaTab] : [];
+  document.getElementById('lb-pdfs').innerHTML = pdfList.map(p =>
+    `<a class="lb-pdf" href="${p.url}" target="_blank" rel="noopener">원본 LH PDF ↗</a>`
+  ).join(' ');
+  document.getElementById('lb-prev').style.display = list.length > 1 ? 'inline-flex' : 'none';
+  document.getElementById('lb-next').style.display = list.length > 1 ? 'inline-flex' : 'none';
+  lb.classList.add('open');
+}
+
+function closeLightbox() {
+  lbOpen = false;
+  document.getElementById('lightbox').classList.remove('open');
+}
+
 function renderPanel(list) {
   const body = document.getElementById('panel-body');
   const sel = list.find(x => x.id === selectedId);
@@ -420,6 +641,7 @@ function renderPanel(list) {
 
   if (!sel) {
     lastRenderedId = null;
+    closeLightbox();
     body.innerHTML = `<div class="list-wrap">${list.map(c => {
       const rk = getRankInfo(list, c);
       const ratio = (c.apps / c.quota).toFixed(1);
@@ -449,6 +671,7 @@ function renderPanel(list) {
   const s1Alt = (sel.type === 's1' && incMode === 'gt80') ? `<div class="det-alt">소득 80%↓ 시 ${sel.scLe80.total}점</div>` : '';
   const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(sel.addr);
   const unitsList = sel.units[incMode] || sel.units.gt80;
+  const allPdfs = [].concat(sel.media.pdfs.photos || [], sel.media.pdfs.plans || []);
 
   body.innerHTML = `
     <div class="det">
@@ -467,6 +690,8 @@ function renderPanel(list) {
         <div class="det-score"><b>${sel.sc.total}</b>점${s1Alt}</div>
       </div>
 
+      <div id="media-slot">${renderMediaBoxHtml(sel)}</div>
+
       <div class="verdict">${sel.verdict}</div>
 
       <div class="g2">
@@ -474,6 +699,12 @@ function renderPanel(list) {
         <div class="st"><div class="st-l">월 부담</div><div class="st-v">${realTxt(sel.sc.p)}</div><div class="st-s">${sel.costSub}</div></div>
         <div class="st"><div class="st-l">출퇴근</div><div class="st-v">을지로 ${sel.nam} · 도곡 ${sel.dogok}분</div><div class="st-s">대중교통 편도</div></div>
         <div class="st"><div class="st-l">경쟁률</div><div class="st-v">${ratio}:1</div><div class="st-s">${sel.quota}명 모집 · ${sel.apps}명 신청</div></div>
+      </div>
+
+      <div class="route-box">
+        <div class="rb-title">🚇 가는 길</div>
+        ${renderRouteBlock('을지로', sel.transit.euljiro)}
+        ${renderRouteBlock('도곡', sel.transit.dogok)}
       </div>
 
       <div class="g2">
@@ -488,17 +719,74 @@ function renderPanel(list) {
           <div><b>보증금 / 월세:</b> ${sel.sc.p.dep} / 월 ${sel.sc.p.rent}</div>
           <div><b>호실:</b><ul>${unitsList.map(u => `<li>${u}</li>`).join('')}</ul></div>
           <div><b>점수:</b> 출퇴근 ${sel.sc.commute} · 집 ${sel.sc.spaceCond} · 비용 ${sel.sc.cost} · 경쟁 ${sel.sc.odds} · 소득 ${sel.sc.safety}</div>
+          <div><b>공식 LH 자료:</b> <span class="pdf-links">${allPdfs.map(p => `<a href="${p.url}" target="_blank" rel="noopener">${p.label} ↗</a>`).join(' · ')}</span></div>
         </div>
       </details>
     </div>
   `;
+
+  attachMediaHandlers(sel);
+
   document.getElementById('back-list').addEventListener('click', () => {
     selectedId = null;
     update(true);
   });
+  syncLightbox(sel);
+}
+
+function attachMediaHandlers(sel) {
+  const slot = document.getElementById('media-slot');
+  if (!slot || !sel) return;
+  slot.innerHTML = renderMediaBoxHtml(sel);
+  slot.querySelectorAll('[data-mt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mediaTab = btn.dataset.mt;
+      mediaIdx = 0;
+      attachMediaHandlers(sel);
+      syncLightbox(sel);
+    });
+  });
+  const mPrev = slot.querySelector('#m-prev');
+  const mNext = slot.querySelector('#m-next');
+  if (mPrev) mPrev.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stepMedia(sel, -1);
+  });
+  if (mNext) mNext.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stepMedia(sel, 1);
+  });
+  slot.querySelectorAll('.m-th').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mediaIdx = Number(btn.dataset.mi) || 0;
+      attachMediaHandlers(sel);
+      syncLightbox(sel);
+    });
+  });
+  const stage = slot.querySelector('#m-stage');
+  if (stage) {
+    stage.addEventListener('click', () => { lbOpen = true; syncLightbox(sel); });
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lbOpen = true; syncLightbox(sel); }
+    });
+  }
+}
+
+function stepMedia(sel, delta) {
+  if (!sel) return;
+  const len = getActiveMedia(sel).list.length;
+  if (len <= 1) return;
+  mediaIdx = (mediaIdx + delta + len) % len;
+  attachMediaHandlers(sel);
+  syncLightbox(sel);
 }
 
 function selectComplex(id) {
+  if (selectedId !== id) {
+    mediaTab = 'photos';
+    mediaIdx = 0;
+    lbOpen = false;
+  }
   selectedId = id;
   const list = getVisible();
   update(false);
@@ -557,6 +845,23 @@ document.getElementById('sheet-toggle').addEventListener('click', (e) => {
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => refit(false), 150);
+});
+
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox' || e.target.id === 'lb-stage') closeLightbox();
+});
+function stepLightbox(delta) {
+  const sel = ITEMS.find(x => x.id === selectedId);
+  stepMedia(sel, delta);
+}
+document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
+document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
+document.addEventListener('keydown', (e) => {
+  if (!lbOpen) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft') stepLightbox(-1);
+  else if (e.key === 'ArrowRight') stepLightbox(1);
 });
 
 update(true);
